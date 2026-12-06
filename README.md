@@ -34,29 +34,32 @@
 
 ## ตารางเปรียบเทียบทุกวิธีที่ทดลองจริง
 
-> เครื่องทดสอบฝั่ง Local PC: **Intel i5-13500 · RAM 32 GB DDR4/DDR5 · RTX 4060 Ti 8 GB · NVMe SSD · Windows 11**
+> เครื่องทดสอบฝั่ง Local PC: **Intel i5-13500 · RAM 32 GB DDR5-4000 (4×8 GB) · RTX 4060 Ti 8 GB · NVMe SSD · Windows 11**
 
 ### 1) Local PC (ฟรี 100%)
 
-| วิธี / Engine | Quant / ขนาด | Code (tok/s) | Prose (tok/s) | 14k Prefill | คุณภาพ & ฟีเจอร์ | ข้อสรุป |
-|---|---|---:|---:|---:|---|---|
-| **🏆 Strata GGUF `IQ4_XS` + `--ple-io direct` + Wisp ไทย + CPU Vision *(วิธีหลักใน Repo นี้)*** | 4-bit `IQ4_XS` (Full) + Wisp `Q8_0` 540 MB | **44.6** *(งานจริง Superpowers 104 steps: **40**)* | **41.6** | **1,397 tok/s** *(10.2 s)* | 128K · Vision (CPU 0 VRAM, 12.4 s) · Tool **6/6** · Superpowers **104 steps ผ่าน** · หลุดจีน **0/8** | **ดีที่สุดโดยรวมบน 8 GB VRAM + 32 GB RAM** |
-| Strata GGUF `IQ4_XS` (`--prefill 1024`) | 4-bit `IQ4_XS` | ~44 | ~41 *(14k decode: **43.2**)* | 981 tok/s *(14.5 s)* | 128K | ทางเลือกถ้าอยากเน้น 14k decode เร็วสุด |
-| Strata GGUF `IQ4_XS` + MTP `Q8_0` | 4-bit + MTP 2.0 GB | 26.9 – 31.4 | — | — | MTP กิน VRAM ~2.1 GB ทำให้ `expert-cache` หดเหลือ 280 slots | ❌ ไม่คุ้มบนการ์ด 8 GB (ช้ากว่าไม่ใส่ MTP) |
-| Strata GGUF `IQ4_XS` + DFlash2 `Q4_0` | แพ็กได้ 212 MiB | *(รอ upstream)* | — | — | `Strata v0.2.28` & `main` (`dflash2.cpp:232`) ยังล็อกทรง Flash-Next (`N=2560, NH=32, NKV=8`) | ⏳ แพ็กเตรียมรอไว้ เมื่อ Strata รองรับ Qwen4 DFlash2 จะเร็วขึ้นอีก |
-| Strata `.strata` (`SC117 Compact-abliterated`) | 2.13 bpw (11.5 GB) | **51.0** *(plain 41.1)* | 29.8 – 37.4 | 715.5 tok/s *(19.9 s)* | 39% experts ใน VRAM, 0 SSD reads, แต่ความละเอียด ~89.3% BF16 | เน้นเร็วสุดในเครื่องแต่ความฉลาด/ความคมต่ำกว่า `IQ4_XS` และไม่รองรับ Wisp head |
-| Strata `.strata` (`SC117 Balanced-abliterated`) | 4.85 bpw (22.6 GB) | 13.8 | — | — | RAM 32 GB ล็อก pinned RAM (15.5 GiB) ไม่พอ → spill ลง SSD 17.7 GiB / 512 tok | ❌ ช้าเกินไปบน RAM 32 GB (ต้องมี RAM 64 GB+) |
-| Strata `.strata` (`SC117 Ultra-abliterated`) | 6.21 bpw (28.1 GB) | 8.95 | — | — | Spill ลง SSD 59.9 GiB / 512 tok | ❌ ใช้จริงไม่ได้บน RAM 32 GB |
-| Unsloth `llama.cpp` b12966 *(จูนสุดแล้ว: `-t 6 -tb 14`, `-Ncm 37`, MTP `Q4_K_M` `n=1`, `-ub 512`)* | 4-bit `IQ4_XS` + MTP 1.27 GB | 34.5 *(warm 42–46)* | 29.6 *(warm 37–39)* | 249 tok/s *(57.5 s)* | 128K · GPU Vision · Tool 6/6 (`-ub >= 1024` หรือ `Ncm <= 36` เกิด WDDM spill ความเร็วตกครึ่ง) | เก็บเป็น **Fallback** (`scripts/serve_llamacpp.ps1`) — Prefill ช้ากว่า Strata **5.6×** |
-| Unsloth `llama.cpp` b12966 *(ค่าเริ่มต้น `-t 14`, MTP `Q8_0`)* | 4-bit `IQ4_XS` + MTP 2.02 GB | 29.3 | 26.1 | ~240 tok/s | 128K | ช้ากว่าหลังจูน `-t 6 -tb 14` + MTP `Q4_K_M` อยู่ 13–18% |
-
-### 2) เทียบกับ Google Colab (เพื่อตัดสินใจว่าเมื่อไหร่ควรใช้เครดิต)
-
-| GPU / วิธีบน Colab | Quant / Engine | Code (tok/s) | Prose (tok/s) | Prefill | หมายเหตุ |
+| วิธี / Engine | ความละเอียด | Code (t/s) | Prose (t/s) | Prefill 14k | สรุป / หมายเหตุ |
 |---|---|---:|---:|---:|---|
-| Colab **L4 (24 GB)** — Unsloth `llama.cpp` + MTP `Q4_K_M` (`-Ncm 6`) | `IQ4_XS` + Vision + 128K | 50.2 | 40.0 | ~2,200 tok/s | ~2.3 units/ชม. — **Strata บนเครื่องบ้านฟรีไล่บี้จนแทบไม่จำเป็นต้องเช่า L4** |
-| Colab **A100 (40 GB)** — `Strata v0.2.28` (`cuda12`, `Balanced.strata`) | 4.85 bpw, Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | สูง | โหลดเร็ว ~8 วิ แต่ต้องใช้ build `cuda12` (`cuda13` ไม่มี `sm_80`) |
-| Colab **A100 (40 GB)** — `vLLM W4A16 + DFlash2` *(RAM mode, ปิด `disk_offload`)* | W4A16 Uncensored + DFlash2 | **358** *(4-stream: 965)* | **158** | **~7,000 tok/s** *(123k ใน 17 s)* | **เร็วสุด** — คุ้มจ่ายเครดิตเฉพาะงานที่ต้องการความเร็วระดับ 350+ tok/s หรือรันหลายแชทพร้อมกัน |
+| **🏆 Strata GGUF (`--prefill 2048`)**<br>*วิธีหลัก: Wisp ไทย + CPU Vision* | 4-bit `IQ4_XS` เต็ม<br>+ Wisp `Q8_0` 540 MB | **44.6**<br>*(งานจริง **40**)* | **41.6** | **1,397 t/s**<br>*(10.2 s)* | **ดีที่สุดโดยรวม** · 128K · Vision 0 VRAM · Tool 6/6 · หลุดจีน 0/8 · Superpowers 104 steps ผ่าน |
+| Strata GGUF (`--prefill 1024`) | 4-bit `IQ4_XS` เต็ม | 44.6 | 41.6 | 981 t/s<br>*(14.5 s)* | ทางเลือกเน้น Decode ที่ 14k เร็วสุด (**43.2 t/s** เทียบ 32.8 t/s) |
+| Strata GGUF + MTP `Q8_0` | 4-bit + MTP 2.0 GB | 26.9–31.4 | — | — | ❌ ไม่คุ้มบน 8 GB (MTP กิน VRAM ~2.1 GB แคชหดเหลือ 280 slots) |
+| Strata GGUF + DFlash2 `Q4_0` | 4-bit + 212 MiB | *(รออัปเดต)* | — | — | ⏳ แพ็กเตรียมรอไว้ (Strata ยังไม่รองรับ shape ของ Qwen4) |
+| Strata `SC117 Compact` (`--spec 1`) | 2.13 bpw (11.5 GB) | **51.0** | 29.5–29.8 | 542–715 t/s<br>*(19.9–26.3 s)* | เร็วแต่ความคมต่ำกว่า (~89.3% BF16), ไม่รองรับ Wisp ไทย |
+| Strata `SC117 Balanced` | 4.85 bpw (22.6 GB) | 13.8 | — | — | ❌ แรม 32 GB ล็อกไม่พอ (spill SSD 17.7 GiB / 512 tok) |
+| Strata `SC117 Ultra` | 6.21 bpw (28.1 GB) | 8.95 | — | — | ❌ ใช้จริงไม่ได้บน 32 GB (spill SSD 59.9 GiB / 512 tok) |
+| `llama.cpp` จูนแล้ว (`-t 6 -tb 14`, MTP Q4) | 4-bit `IQ4_XS` + 1.27 GB | 34.5<br>*(warm 42–46)* | 29.6<br>*(warm 37–39)* | 249 t/s<br>*(57.5 s)* | Fallback (`serve_llamacpp.ps1`) · Prefill ช้ากว่า Strata **5.6×** |
+| `llama.cpp` เดิม (`-t 14`, MTP Q8) | 4-bit `IQ4_XS` + 2.02 GB | 29.3 | 26.1 | 246 t/s<br>*(58.1 s)* | ช้ากว่าหลังจูน `-t 6 -tb 14` + MTP `Q4_K_M` 13–18% |
+
+- **Decode ที่บริบท 14k:** `llama.cpp` ~23–25 t/s · `SC117 Compact` 29–35 t/s · `Strata IQ4_XS (--prefill 2048)` **32.8 t/s** · `Strata IQ4_XS (--prefill 1024)` **43.2 t/s**
+- **ข้อจำกัดที่พบ:** `llama.cpp` บน Windows 8 GB VRAM ถ้าตั้ง `-ub >= 1024` หรือ `--n-cpu-moe <= 36` จะเกิด WDDM spill ความเร็วตกครึ่ง · ส่วน `Strata v0.2.28` & `main` (`dflash2.cpp:232`) ยังฮาร์ดโค้ดรูปทรง Flash-Next (`N=2560, NH=32, NKV=8`) แทน Qwen4 (`N=2048, NH=16, NKV=2`)
+
+### 2) เทียบกับ Google Colab (ตัดสินใจว่าเมื่อไหร่ควรใช้เครดิต)
+
+| GPU / วิธีบน Colab | Quant / Engine | Code (t/s) | Prose (t/s) | Prefill | หมายเหตุ |
+|---|---|---:|---:|---:|---|
+| **L4 (24 GB)** — `llama.cpp` + MTP Q4 (`-Ncm 6`) | `IQ4_XS` + Vision + 128K | 50.2 | 40.0 | ~2,200 t/s | ~2.3 units/ชม. — **เครื่องบ้านฟรีไล่บี้จนแทบไม่ต้องเช่า L4** |
+| **A100 (40 GB)** — `Strata v0.2.28` (`cuda12`) | `Balanced` Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | สูง | โหลด ~8 s (ต้องใช้ build `cuda12` เพราะ `cuda13` ไม่มี `sm_80`) |
+| **A100 (40 GB)** — `vLLM W4A16 + DFlash2` *(RAM)* | W4A16 Uncensored + DFlash2 | **358**<br>*(4-stream: 965)* | **158** | **~7,000 t/s**<br>*(123k ใน 17 s)* | **เร็วสุด** — คุ้มจ่ายเฉพาะงานที่ต้องการ 350+ t/s หรือรันหลายแชทพร้อมกัน |
 
 ---
 
