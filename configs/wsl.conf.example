@@ -1,0 +1,5 @@
+# Save inside WSL Ubuntu at: /etc/wsl.conf
+# Disables ~325 MB of idle systemd daemons (journald, snapd, unattended-upgrades, udevd).
+# Apply with: wsl --shutdown
+[boot]
+systemd=false

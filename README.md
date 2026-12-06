@@ -1,0 +1,173 @@
+# Qwen4-35B-A3B Uncensored (IQ4_XS) on 8 GB VRAM + 32 GB RAM — Strata + Wisp ไทย + CPU Vision + SearXNG
+
+รัน **Qwen4-35B-A3B Uncensored (4-bit `IQ4_XS` เต็ม)** แบบ **128K Context + แก้หลุดภาษาจีน (Wisp v3.3 ไทย) + อ่านรูป (CPU Vision) + ค้นเว็บฟรี (SearXNG)** บนคอมบ้านสเปก **RTX 4060 Ti 8 GB + RAM 32 GB + NVMe SSD** ได้ที่ **39–44.6 tok/s** และ **14k Prefill 1,397 tok/s (10.2 วินาที — เร็วกว่า `llama.cpp` 5.6×)** โดยเสียค่าใช้จ่าย **0 บาท**
+
+> ทดสอบจริงในงาน Coding Agent (TDD ยาว 63 steps, 2.9M tokens, Context 39% / ~50k tok, Cache hit 94%) วิ่งนิ่งที่ **39–41 tok/s**, Avg TTFT **6.8s**, VRAM **7.4/8.0 GB (67 °C)**, SSD แทบไม่ทำงาน (**1–3%**), และ WSL2 SearXNG กินแรมเพียง **~500 MB**
+
+---
+
+## ผลใช้งานจริง (Real-World Agent Proof)
+
+| DeepSeek Harness Session Stats (47 steps, 39 tok/s, TTFT 6.8s) | Task Manager: 63 steps @ 40 tok/s + `VmmemWSL` 500 MB | GPU RTX 4060 Ti 8 GB (100% Util, 7.4/8.0 GB, NVMe 3%) |
+|---|---|---|
+| ![DSH Session Stats](assets/dsh-session-stats.png) | ![Task Manager Processes](assets/task-manager-processes.jpg) | ![Task Manager GPU](assets/task-manager-gpu.png) |
+
+---
+
+## ตารางเปรียบเทียบทุกวิธีที่ทดลองจริง
+
+> เครื่องทดสอบฝั่ง Local PC: **Intel i5-13500 · RAM 32 GB DDR4/DDR5 · RTX 4060 Ti 8 GB · NVMe SSD · Windows 11**
+
+### 1) Local PC (ฟรี 100%)
+
+| วิธี / Engine | Quant / ขนาด | Code (tok/s) | Prose (tok/s) | 14k Prefill | คุณภาพ & ฟีเจอร์ | ข้อสรุป |
+|---|---|---:|---:|---:|---|---|
+| **🏆 Strata GGUF `IQ4_XS` + `--ple-io direct` + Wisp ไทย + CPU Vision *(วิธีหลักใน Repo นี้)*** | 4-bit `IQ4_XS` (Full) + Wisp `Q8_0` 540 MB | **44.6** *(งานจริง 63 steps: 39–41)* | **41.6** | **1,397 tok/s** *(10.2 s)* | 128K · Vision (CPU 0 VRAM, 12.4 s) · Tool **6/6** · หลุดจีน **0/8** | **ดีที่สุดโดยรวมบน 8 GB VRAM + 32 GB RAM** |
+| Strata GGUF `IQ4_XS` (`--prefill 1024`) | 4-bit `IQ4_XS` | ~44 | ~41 *(14k decode: **43.2**)* | 981 tok/s *(14.5 s)* | 128K | ทางเลือกถ้าอยากเน้น 14k decode เร็วสุด |
+| Strata GGUF `IQ4_XS` + MTP `Q8_0` | 4-bit + MTP 2.0 GB | 26.9 – 31.4 | — | — | MTP กิน VRAM ~2.1 GB ทำให้ `expert-cache` หดเหลือ 280 slots | ❌ ไม่คุ้มบนการ์ด 8 GB (ช้ากว่าไม่ใส่ MTP) |
+| Strata GGUF `IQ4_XS` + DFlash2 `Q4_0` | แพ็กได้ 212 MiB | *(รอ upstream)* | — | — | `Strata v0.2.28` & `main` (`dflash2.cpp:232`) ยังล็อกทรง Flash-Next (`N=2560, NH=32, NKV=8`) | ⏳ แพ็กเตรียมรอไว้ เมื่อ Strata รองรับ Qwen4 DFlash2 จะเร็วขึ้นอีก |
+| Strata `.strata` (`SC117 Compact-abliterated`) | 2.13 bpw (11.5 GB) | **51.0** *(plain 41.1)* | 29.8 – 37.4 | 715.5 tok/s *(19.9 s)* | 39% experts ใน VRAM, 0 SSD reads, แต่ความละเอียด ~89.3% BF16 | เน้นเร็วสุดในเครื่องแต่ความฉลาด/ความคมต่ำกว่า `IQ4_XS` และไม่รองรับ Wisp head |
+| Strata `.strata` (`SC117 Balanced-abliterated`) | 4.85 bpw (22.6 GB) | 13.8 | — | — | RAM 32 GB ล็อก pinned RAM (15.5 GiB) ไม่พอ → spill ลง SSD 17.7 GiB / 512 tok | ❌ ช้าเกินไปบน RAM 32 GB (ต้องมี RAM 64 GB+) |
+| Strata `.strata` (`SC117 Ultra-abliterated`) | 6.21 bpw (28.1 GB) | 8.95 | — | — | Spill ลง SSD 59.9 GiB / 512 tok | ❌ ใช้จริงไม่ได้บน RAM 32 GB |
+| Unsloth `llama.cpp` b12966 *(จูนสุดแล้ว: `-t 6 -tb 14`, `-Ncm 37`, MTP `Q4_K_M` `n=1`, `-ub 512`)* | 4-bit `IQ4_XS` + MTP 1.27 GB | 34.5 *(warm 42–46)* | 29.6 *(warm 37–39)* | 249 tok/s *(57.5 s)* | 128K · GPU Vision · Tool 6/6 (`-ub >= 1024` หรือ `Ncm <= 36` เกิด WDDM spill ความเร็วตกครึ่ง) | เก็บเป็น **Fallback** (`scripts/serve_llamacpp.ps1`) — Prefill ช้ากว่า Strata **5.6×** |
+| Unsloth `llama.cpp` b12966 *(ค่าเริ่มต้น `-t 14`, MTP `Q8_0`)* | 4-bit `IQ4_XS` + MTP 2.02 GB | 29.3 | 26.1 | ~240 tok/s | 128K | ช้ากว่าหลังจูน `-t 6 -tb 14` + MTP `Q4_K_M` อยู่ 13–18% |
+
+### 2) เทียบกับ Google Colab (เพื่อตัดสินใจว่าเมื่อไหร่ควรใช้เครดิต)
+
+| GPU / วิธีบน Colab | Quant / Engine | Code (tok/s) | Prose (tok/s) | Prefill | หมายเหตุ |
+|---|---|---:|---:|---:|---|
+| Colab **L4 (24 GB)** — Unsloth `llama.cpp` + MTP `Q4_K_M` (`-Ncm 6`) | `IQ4_XS` + Vision + 128K | 50.2 | 40.0 | ~2,200 tok/s | ~2.3 units/ชม. — **Strata บนเครื่องบ้านฟรีไล่บี้จนแทบไม่จำเป็นต้องเช่า L4** |
+| Colab **A100 (40 GB)** — `Strata v0.2.28` (`cuda12`, `Balanced.strata`) | 4.85 bpw, Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | สูง | โหลดเร็ว ~8 วิ แต่ต้องใช้ build `cuda12` (`cuda13` ไม่มี `sm_80`) |
+| Colab **A100 (40 GB)** — `vLLM W4A16 + DFlash2` *(RAM mode, ปิด `disk_offload`)* | W4A16 Uncensored + DFlash2 | **358** *(4-stream: 965)* | **158** | **~7,000 tok/s** *(123k ใน 17 s)* | **เร็วสุด** — คุ้มจ่ายเครดิตเฉพาะงานที่ต้องการความเร็วระดับ 350+ tok/s หรือรันหลายแชทพร้อมกัน |
+
+---
+
+## ทำไมวิธีนี้ถึงแรงบน 8 GB VRAM + 32 GB RAM?
+
+1. **`--ple-io direct` (ปลดล็อก RAM 10.7 GiB):** Qwen4-35B-A3B มีตาราง Per-Layer Embedding / Engram ขนาด **10.7 GiB** ปกติจะกิน RAM จนไม่พอเก็บ MoE Experts — Flag `--ple-io direct` ให้อ่าน PLE จาก NVMe โดยตรง (ใช้เวลาเพียง **0.9–11 ms** ต่อรอบ) ทำให้ RAM 32 GB เหลือพอเก็บ MoE Experts 4-bit (`IQ4_XS`) ทั้ง **15.94 GiB** โดยไม่เกิด SSD thrashing
+2. **ดัน Expert Cache บน VRAM ให้สุด (`--kv q4_0 --kv-grow --expert-cache 1920 --expert-cache-per-layer`):** บีบ KV Cache เป็น `q4_0` แบบโตตามจริง ทำให้ยัด hot experts ลง RTX 4060 Ti 8 GB ได้ถึง **1,920 slots** (Hit rate ในงานจริง **72–94%**) โดยยังเหลือ VRAM ~400–500 MiB ไม่ล้น WDDM
+3. **`--prefill 2048`:** ดันความเร็ว Prefill 14k tokens จาก `249 tok/s` (`llama.cpp` 57.5 s) → **`1,397 tok/s` (10.2 s)** และทำให้ Agent 63 steps มี Avg TTFT เพียง **6.8s**
+4. **CPU Vision (`gpu: false, threads: 12`):** รัน `strata-vision.exe` + `mmproj-BF16` บน CPU — **กิน VRAM 0 MB** ไม่ไปแย่ง expert cache ของข้อความ และอ่านภาพสกรีนช็อตภาษาไทยจบใน **~12.4 วินาที**
+5. **Wisp v3.3 ไทย (`wisp/build_wisp_head.py`) — แก้หลุดจีน 0/8 โดยไม่ต้องลง Rust:**
+   - พอร์ตสูตร **Rank-3 Ridge (`lambda=16000`) + Thai/Hanzi/Foreign token mask** จาก `centillex/Qwen4-35B-A3B-TH-GGUF` เป็น Python/NumPy ล้วนๆ
+   - แพตช์เฉพาะ `output.weight` (`Q8_0`, 540 MB) พร้อมคัดลอก `qwen4exp.*` metadata KVs ครบถ้วน เพื่อ mount ผ่าน `--native-head-gguf` โดยไม่ต้องเขียนทับไฟล์ GGUF 32 GB
+   - ผลตรวจ: **0/8 หลุดอักษรจีน** ในพรอมพ์ภาษาไทย 8 หมวด, ยังแปลภาษาจีนได้เมื่อสั่งตรงๆ (`สวัสดี (你好) ขอบคุณ (谢谢)`), และ Tool Calling ผ่าน **6/6**
+6. **SearXNG + จูน WSL2 ลดแรมจาก 1.68 GB → 500 MB:**
+
+| ขั้นตอนจูน WSL2 (สำหรับ SearXNG Web Search) | RAM `vmmemWSL` บน Windows | RAM `used` ใน Ubuntu | Windows Free RAM |
+|---|---:|---:|---:|
+| เดิม (ไม่จูน, `systemd=true`, WSLg เปิด) | 1,679 MB | 724 MB | 1.54 GB |
+| ปิด `systemd=false` + `.wslconfig` `memory=1GB` + `autoMemoryReclaim=gradual` | 973 MB | 499 MB | 3.53 GB |
+| **+ ปิด WSLg (`guiApplications=false`)** | **647 MB** *(หดเหลือ **500.3 MB** ตอน idle!)* | **316 MB** *(Swap 0 MB)* | **4.37 GB** |
+
+---
+
+## โครงสร้างไฟล์ใน Repo
+
+```text
+.
+├── assets/
+│   ├── dsh-session-stats.png          # สถิติ DeepSeek Harness จริง (47 steps, 39 tok/s, TTFT 6.8s)
+│   ├── task-manager-processes.jpg     # งานจริง 63 steps 40 tok/s + strata 17.6 GB + VmmemWSL 500 MB
+│   └── task-manager-gpu.png           # RTX 4060 Ti 100%, 7.4/8.0 GB VRAM, NVMe 3%
+├── configs/
+│   ├── strata_iq4xs.example.json      # Config Strata (Wisp Thai + CPU Vision + 128K + PLE direct)
+│   ├── dsh-provider.example.yml       # ตัวอย่าง Provider + Web Search สำหรับ DeepSeek Harness
+│   ├── wslconfig.example              # C:\Users\<user>\.wslconfig (1GB + no WSLg + autoMemoryReclaim)
+│   └── wsl.conf.example               # /etc/wsl.conf (systemd=false)
+├── scripts/
+│   ├── serve_strata.ps1               # สคริปต์รันหลัก (Strata + auto-start SearXNG, รองรับ -NoSearch)
+│   ├── serve_llamacpp.ps1             # สคริปต์ Fallback (Unsloth llama.cpp จูนแล้ว)
+│   ├── make_qwen4_profile.py          # สร้างไฟล์ profile_qwen4.bin (40x256 STRP v1)
+│   └── verify_wisp_vision.py          # เทสต์หลุดจีน 8 ข้อ + bilingual + Vision + 6/6 Tool Calls
+├── wisp/
+│   └── build_wisp_head.py             # สร้าง wisp_thai_head_q8_0.gguf (Pure Python + NumPy)
+└── searxng/
+    ├── adapter.py                     # DeepSeek Search API (/v1/tools/search) -> Local SearXNG + Image intent
+    ├── start.ps1                      # สตาร์ท SearXNG (8888) + Adapter (8181) ใน WSL2
+    ├── stop.ps1                       # ปิด SearXNG + wsl --shutdown คืนแรมทันที
+    └── stop.sh                        # หยุดโปรเซส searx.webapp + adapter.py ใน WSL
+```
+
+---
+
+## วิธีติดตั้งและใช้งานทีละขั้นตอน (Windows + CUDA 13)
+
+> ตัวอย่างด้านล่างใช้โฟลเดอร์หลัก `D:\AI\qwen4unc` (ปรับเป็นพาร์ทิชัน NVMe ของคุณได้ทุกที่)
+
+### ขั้นที่ 1: เตรียม Strata Engine & โมเดล
+1. ดาวน์โหลด **Strata v0.2.28** (`strata-q4-lite-...-windows-x86_64-cuda-cuda13.tar.gz` และ `strata-control-...-windows-x86_64.zip` จาก `Niko1221/Strata`) แตกไว้ที่ `D:\AI\qwen4unc\strata\`
+2. ดาวน์โหลดไฟล์โมเดลไว้ที่ `D:\AI\qwen4unc\models\`:
+   - `OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf` (~30 GB, จาก `bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF`)
+   - `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` (~861 MB, สำหรับ Vision)
+3. แตกไฟล์ GGUF เป็น Trunk 40 layers + Pack metadata (ใช้ Python ที่มากับ Strata):
+   ```powershell
+   $PY = "D:\AI\qwen4unc\strata\python\python.exe"
+   & $PY D:\AI\qwen4unc\strata\tools\qwen4_split_gguf.py `
+       --src D:\AI\qwen4unc\models\OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf `
+       --out D:\AI\qwen4unc\strata_iq4xs\qwen4-iq4xs-trunk40.gguf
+
+   & $PY D:\AI\qwen4unc\strata\tools\iq_pack.py `
+       --compat-bf16 `
+       D:\AI\qwen4unc\strata_iq4xs\qwen4-iq4xs-trunk40.gguf `
+       D:\AI\qwen4unc\strata_iq4xs\pack
+   ```
+4. สร้างไฟล์ Expert Profile สำหรับ Qwen4 (`40x256`):
+   ```powershell
+   & $PY scripts\make_qwen4_profile.py --out D:\AI\qwen4unc\strata_iq4xs\profile_qwen4.bin
+   ```
+
+### ขั้นที่ 2: สร้าง Wisp ไทย (`wisp_thai_head_q8_0.gguf`)
+1. ดาวน์โหลด `qwen4_thai_activations.gguf` (~9 MB) จาก `centillex/Qwen4-35B-A3B-TH-GGUF` ไว้ที่ `D:\AI\qwen4unc\wisp\`
+2. รันสคริปต์สร้างหัวโมเดลภาษาไทย (ใช้เวลา ~15–30 วินาที, ใช้แค่ Python + NumPy):
+   ```powershell
+   & $PY wisp\build_wisp_head.py `
+       --activations D:\AI\qwen4unc\wisp\qwen4_thai_activations.gguf `
+       --src         D:\AI\qwen4unc\strata_iq4xs\qwen4-iq4xs-trunk40.gguf `
+       --out         D:\AI\qwen4unc\strata_iq4xs\wisp_thai_head_q8_0.gguf
+   ```
+
+### ขั้นที่ 3: ตั้งค่า Config & สตาร์ทเซิร์ฟเวอร์
+1. คัดลอก `configs/strata_iq4xs.example.json` ไปที่ `D:\AI\qwen4unc\strata_iq4xs.json` (แก้ path หากวางไว้ไดรฟ์อื่น)
+2. สตาร์ทเซิร์ฟเวอร์ (`http://127.0.0.1:8098/v1`):
+   ```powershell
+   # รันครบชุด (Strata + Wisp ไทย + Vision + เปิด SearXNG ให้อัตโนมัติ)
+   powershell -File scripts\serve_strata.ps1
+
+   # รันแบบไม่ใช้เว็บเสิร์ช (ข้าม SearXNG และสั่ง wsl --shutdown คืนแรมทันทีถ้าเปิดค้างอยู่)
+   powershell -File scripts\serve_strata.ps1 -NoSearch
+   ```
+3. ทดสอบคุณภาพทั้งหมด (Hanzi leak 0/8 + Bilingual + Vision + Tool calls 6/6):
+   ```powershell
+   & $PY scripts\verify_wisp_vision.py --image path\to\screenshot.png
+   ```
+
+### ขั้นที่ 4 (ตัวเลือกเสริม): ตั้งค่า Local SearXNG + จูน WSL2 เหลือ ~500 MB
+1. ติดตั้ง SearXNG ใน WSL Ubuntu (`/opt/searxng`, `/opt/searxng-venv`, เปิด `formats: [html, json]` ใน `/etc/searxng/settings.yml`)
+2. คัดลอกโฟลเดอร์ `searxng/` ไปไว้ที่ `D:\AI\searxng\` และสร้างรหัสลับสุ่มใน `D:\AI\searxng\token.txt` (ห้าม commit!) แล้วตั้ง User Environment Variable ชื่อ `SEARXNG_ADAPTER_KEY` ให้ตรงกัน
+3. นำ `configs/wslconfig.example` ไปวางที่ `C:\Users\<YourUser>\.wslconfig` และ `configs/wsl.conf.example` ไปวางที่ `/etc/wsl.conf` ใน Ubuntu แล้วรัน `wsl --shutdown`
+4. เพิ่ม provider `qwen4local` (`input: [text, image]`) และ `web-deepseek-api` (`http://127.0.0.1:8181`) ตามตัวอย่างใน `configs/dsh-provider.example.yml`
+5. เมื่อต้องการปิดทั้งหมดเพื่อเล่นเกม / คืน RAM & VRAM 100%:
+   ```powershell
+   Get-Process strata, strata-vision -ErrorAction SilentlyContinue | Stop-Process -Force
+   powershell -File searxng\stop.ps1
+   ```
+
+---
+
+## ปัญหาที่พบบ่อย & วิธีแก้ (Known Pitfalls)
+
+- **Strata แจ้ง `native dense: duplicate tensor blk.0.ffn_down_shexp.weight`:** ต้องส่ง `--native-dense-gguf` ชี้ไปที่ `qwen4-iq4xs-trunk40.gguf` คู่กับ `--native` ด้วยเสมอ (ห้ามปล่อยให้มันไปอ่านซ้ำจาก `--ple-gguf`)
+- **Strata ปฏิเสธ `expert-profile.bin` ที่แถมมา:** ไฟล์ที่แถมมาเป็นขนาด `48x512` (Flash-Next) — ต้องใช้ `scripts/make_qwen4_profile.py` สร้าง `40x256` สำหรับ Qwen4
+- **`--native-head-gguf` แจ้ง `missing general.architecture`:** หัวไฟล์ต้องมี metadata `qwen4exp.*` ครบถ้วน (สคริปต์ `wisp/build_wisp_head.py` ใน Repo นี้คัดลอก non-tokenizer KVs จากไฟล์ต้นฉบับให้ครบอัตโนมัติแล้ว)
+- **DeepSeek Harness แจ้ง `model ... does not declare image input`:** เพิ่ม `input: [text, image]` ใต้โมเดลใน `cordis.patch.yml` (ตาม `configs/dsh-provider.example.yml`) แล้วเปิด Session ใหม่
+- **`llama.cpp` วิ่งบน CPU เฉยๆ (13–15 tok/s):** ไฟล์ zip ของ Unsloth CUDA 13 ไม่มี `cublas64_13.dll` และ `cublasLt64_13.dll` ต้องแตกจาก wheel `nvidia-cublas` 13.10 มาวางข้าง `llama-server.exe`
+- **รันงานหนักอื่นใน WSL2 (เช่น Ghidra / Docker):** อย่าลืมเพิ่ม `memory=` ใน `.wslconfig` ชั่วคราวก่อนรัน เพราะไฟล์ตัวอย่างล็อกไว้ที่ `1GB`
+
+---
+
+## Credits
+- **Strata Inference Engine:** [Niko1221/Strata](https://github.com/Niko1221/Strata)
+- **Wisp v3.3 Thai Anti-Hanzi-Leak Method & Calibration Activations:** [centillex/Qwen4-35B-A3B-TH-GGUF](https://huggingface.co/centillex/Qwen4-35B-A3B-TH-GGUF)
+- **Qwen4-35B-A3B Uncensored GGUF (`IQ4_XS`):** [bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF](https://huggingface.co/bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF) / [OpenUncensored](https://huggingface.co/OpenUncensored)
+- **SearXNG:** [searxng/searxng](https://github.com/searxng/searxng)

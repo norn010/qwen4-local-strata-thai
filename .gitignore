@@ -1,0 +1,22 @@
+# Secrets / tokens
+token.txt
+key.txt
+*.key
+.env
+
+# Large model weights, packs, and binary engines (download separately)
+*.gguf
+*.strata
+*.pack
+*.safetensors
+*.bin
+*.exe
+*.dll
+*.zip
+*.tar.gz
+
+# Logs & Python cache
+*.log
+__pycache__/
+*.pyc
+.venv/

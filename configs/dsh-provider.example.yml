@@ -1,0 +1,27 @@
+# Example snippet for DeepSeek Harness (~/.dsh/profiles/desktop/cordis.patch.yml)
+# Replace or merge into your existing providers and plugins list.
+
+# 1) Local Strata provider (OpenAI-compatible endpoint)
+qwen4local:
+  apiKeyEnv: QWEN4LOCAL_API_KEY
+  api: openai-completions
+  baseURL: http://127.0.0.1:8098/v1
+  models:
+    - id: qwen4-35b-iq4xs
+      name: qwen4-35b-iq4xs
+      contextWindow: 131072
+      input:
+        - text
+        - image
+      reasoningEfforts:
+        off: null
+        low: low
+        medium: medium
+        high: high
+
+# 2) Optional: Local SearXNG adapter for free DSH Web Search (no DeepSeek credit needed)
+# - id: web-deepseek-api
+#   name: '@deepseek-ai/dsh-web-deepseek-api'
+#   config:
+#     searchBaseURL: http://127.0.0.1:8181
+#     searchApiKeyEnv: SEARXNG_ADAPTER_KEY

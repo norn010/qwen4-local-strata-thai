@@ -1,0 +1,11 @@
+# Save to: C:\Users\<YourUsername>\.wslconfig
+# Then apply with: wsl --shutdown
+# Result with SearXNG + systemd=false: vmmemWSL shrinks to ~500-647 MB (down from 1.68 GB).
+# Note: temporarily increase `memory=` if you run heavy tools (e.g., Ghidra/Docker) in WSL2.
+[wsl2]
+memory=1GB
+swap=512MB
+guiApplications=false
+
+[experimental]
+autoMemoryReclaim=gradual

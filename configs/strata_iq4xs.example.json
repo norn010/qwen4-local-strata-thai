@@ -1,0 +1,41 @@
+{
+  "arch": "qwen4exp_q4_lite",
+  "exe": "D:\\AI\\qwen4unc\\strata\\strata.exe",
+  "cwd": "D:\\AI\\qwen4unc\\strata",
+  "model_name": "qwen4-35b-uncensored-strata",
+  "aliases": [
+    "qwen4-35b-uncensored-local",
+    "qwen4-35b-strata",
+    "qwen4-35b-iq4xs"
+  ],
+  "tokenizer": "D:\\AI\\qwen4unc\\strata_iq4xs\\pack\\tokenizer",
+  "mtp": false,
+  "drafting": "off",
+  "vision": {
+    "exe": "D:\\AI\\qwen4unc\\strata\\strata-vision.exe",
+    "mmproj": "D:\\AI\\qwen4unc\\models\\mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf",
+    "model": "D:\\AI\\qwen4unc\\strata_iq4xs\\qwen4-iq4xs-trunk40.gguf",
+    "gpu": false,
+    "threads": 12,
+    "max_tokens": 1024
+  },
+  "args": [
+    "--serve",
+    "--vision",
+    "--pack", "D:\\AI\\qwen4unc\\strata_iq4xs\\pack",
+    "--native", "D:\\AI\\qwen4unc\\strata_iq4xs\\qwen4-iq4xs-trunk40.gguf",
+    "--native-dense-gguf", "D:\\AI\\qwen4unc\\strata_iq4xs\\qwen4-iq4xs-trunk40.gguf",
+    "--native-head-gguf", "D:\\AI\\qwen4unc\\strata_iq4xs\\wisp_thai_head_q8_0.gguf",
+    "--ple-gguf", "D:\\AI\\qwen4unc\\models\\OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf",
+    "--ple-io", "direct",
+    "--kv", "q4_0",
+    "--kv-grow",
+    "--max-context", "131072",
+    "--spec", "2",
+    "--prefill", "2048",
+    "--expert-cache", "1920",
+    "--expert-cache-per-layer",
+    "--expert-profile", "D:\\AI\\qwen4unc\\strata_iq4xs\\profile_qwen4.bin",
+    "--expert-profile-save", "D:\\AI\\qwen4unc\\strata_iq4xs\\profile_qwen4.bin"
+  ]
+}
