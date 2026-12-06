@@ -2,15 +2,33 @@
 
 รัน **Qwen4-35B-A3B Uncensored (4-bit `IQ4_XS` เต็ม)** แบบ **128K Context + แก้หลุดภาษาจีน (Wisp v3.3 ไทย) + อ่านรูป (CPU Vision) + ค้นเว็บฟรี (SearXNG)** บนคอมบ้านสเปก **RTX 4060 Ti 8 GB + RAM 32 GB + NVMe SSD** ได้ที่ **39–44.6 tok/s** และ **14k Prefill 1,397 tok/s (10.2 วินาที — เร็วกว่า `llama.cpp` 5.6×)** โดยเสียค่าใช้จ่าย **0 บาท**
 
-> ทดสอบจริงในงาน Coding Agent (TDD ยาว 63 steps, 2.9M tokens, Context 39% / ~50k tok, Cache hit 94%) วิ่งนิ่งที่ **39–41 tok/s**, Avg TTFT **6.8s**, VRAM **7.4/8.0 GB (67 °C)**, SSD แทบไม่ทำงาน (**1–3%**), และ WSL2 SearXNG กินแรมเพียง **~500 MB**
+> ทดสอบจริงใน **DeepSeek Harness + สกิล Superpowers เต็มรูปแบบ** (TDD สร้างเว็บแอปครบจบในเซสชันเดียว: **6 turns · 104 steps · 5.1M tokens · Context 46% / ~60k tok · Cache hit 96%**) วิ่งนิ่งที่ **40 tok/s**, Avg TTFT **4.4s**, VRAM **7.4/8.0 GB (67 °C)**, SSD แทบไม่ทำงาน (**1–3%**), และ WSL2 SearXNG กินแรมเพียง **~500 MB** — โมเดล Local ตัวอื่นที่เคยลองกับสกิล Superpowers มักพังกลางทาง แต่สูตรนี้รันจบครบ 104 steps และความเร็วตกจากตอนเทสต์ Terminal เปล่า (ไม่มี tool call) แค่นิดเดียว!
 
 ---
 
-## ผลใช้งานจริง (Real-World Agent Proof)
+## ผลใช้งานจริง (Real-World Superpowers Agent vs Raw Terminal Benchmark)
 
-| DeepSeek Harness Session Stats (47 steps, 39 tok/s, TTFT 6.8s) | Task Manager: 63 steps @ 40 tok/s + `VmmemWSL` 500 MB | GPU RTX 4060 Ti 8 GB (100% Util, 7.4/8.0 GB, NVMe 3%) |
-|---|---|---|
-| ![DSH Session Stats](assets/dsh-session-stats.png) | ![Task Manager Processes](assets/task-manager-processes.jpg) | ![Task Manager GPU](assets/task-manager-gpu.png) |
+### 1) งานจริงใน DeepSeek Harness + สกิล Superpowers (104 steps จบครบ + Tool Calls + Vision + Browser)
+
+- **ผลลัพธ์:** รัน workflow **Superpowers** (วางแผน → เขียน test แบบ TDD RED/GREEN → แก้โค้ด → แคปหน้าจอตรวจ `desktop-light.png` / `modal.png` → สตาร์ท dev server และเปิด `http://localhost:5173`) จนจบครบ **6 turns · 104 steps (LLM time 29m4s · Tool time 4m4s · 5.1M tokens · Cache hit 96% · Context 46%)** โดยไม่หลุดโฟลว์และไม่หลุดอักษรจีน
+- **ความเร็วเมื่อเทียบกับ Terminal เปล่า (รูปด้านล่าง):**
+  - เทสต์ Terminal เปล่า (*ไม่มี system prompt ใหญ่, ไม่มี Superpowers skill injection, ไม่มี tool call*): **44.6 tok/s (Code)** / **41.6 tok/s (Prose)**
+  - รันจริงแบบมี Superpowers + Tool Calls 104 steps + Context ยาว 46% (~60k tok): ยังได้เฉลี่ย **`40 tok/s`** (**ลดลงจากเทสต์ Terminal เปล่าแค่ ~1.6–4.6 tok/s** และ Avg TTFT เหลือเพียง **`4.4s`**!)
+  - *(หมายเหตุ: โมเดล Local ตัวอื่นที่เคยลองรันคู่กับสกิล Superpowers พังทุกตัวกลางทาง มีตัวนี้ที่ลากจนจบ 104 steps ใช้งานจริงได้)*
+
+| จบงานจริง: Superpowers 104 steps (`40 tok/s`, TTFT `4.4s`, `5.1M tok`, Cache `96%`) | กลางเซสชัน: 47 steps (`39 tok/s`, TTFT `6.8s`, `2.1M tok`) |
+|---|---|
+| ![DSH Superpowers 104 steps](assets/dsh-superpowers-104steps.png) | ![DSH Session Stats](assets/dsh-session-stats.png) |
+
+| Task Manager: 63 steps @ `40 tok/s` + `VmmemWSL` 500 MB | GPU RTX 4060 Ti 8 GB (100% Util, `7.4/8.0 GB`, NVMe 3%) |
+|---|---|
+| ![Task Manager Processes](assets/task-manager-processes.jpg) | ![Task Manager GPU](assets/task-manager-gpu.png) |
+
+### 2) เทสต์ Raw Terminal Benchmark (CLI เปล่า ไม่มี Tool Call / ไม่มี Superpowers)
+
+> ภาพด้านล่างคือการยิงเบนช์มาร์กตรงผ่าน Terminal (`strata.exe` / `llama-server`) ด้วยพรอมพ์สั้น `Code`, `Prose` และ `Needle 14k` แบบ **ไม่ได้เปิด Tool Calling หรือ Agent Harness** เพื่อวัดเพดานความเร็วของแต่ละ Engine บน RTX 4060 Ti 8 GB + RAM 32 GB
+
+![Raw Terminal Benchmark](assets/terminal-raw-benchmark.jpg)
 
 ---
 
@@ -22,7 +40,7 @@
 
 | วิธี / Engine | Quant / ขนาด | Code (tok/s) | Prose (tok/s) | 14k Prefill | คุณภาพ & ฟีเจอร์ | ข้อสรุป |
 |---|---|---:|---:|---:|---|---|
-| **🏆 Strata GGUF `IQ4_XS` + `--ple-io direct` + Wisp ไทย + CPU Vision *(วิธีหลักใน Repo นี้)*** | 4-bit `IQ4_XS` (Full) + Wisp `Q8_0` 540 MB | **44.6** *(งานจริง 63 steps: 39–41)* | **41.6** | **1,397 tok/s** *(10.2 s)* | 128K · Vision (CPU 0 VRAM, 12.4 s) · Tool **6/6** · หลุดจีน **0/8** | **ดีที่สุดโดยรวมบน 8 GB VRAM + 32 GB RAM** |
+| **🏆 Strata GGUF `IQ4_XS` + `--ple-io direct` + Wisp ไทย + CPU Vision *(วิธีหลักใน Repo นี้)*** | 4-bit `IQ4_XS` (Full) + Wisp `Q8_0` 540 MB | **44.6** *(งานจริง Superpowers 104 steps: **40**)* | **41.6** | **1,397 tok/s** *(10.2 s)* | 128K · Vision (CPU 0 VRAM, 12.4 s) · Tool **6/6** · Superpowers **104 steps ผ่าน** · หลุดจีน **0/8** | **ดีที่สุดโดยรวมบน 8 GB VRAM + 32 GB RAM** |
 | Strata GGUF `IQ4_XS` (`--prefill 1024`) | 4-bit `IQ4_XS` | ~44 | ~41 *(14k decode: **43.2**)* | 981 tok/s *(14.5 s)* | 128K | ทางเลือกถ้าอยากเน้น 14k decode เร็วสุด |
 | Strata GGUF `IQ4_XS` + MTP `Q8_0` | 4-bit + MTP 2.0 GB | 26.9 – 31.4 | — | — | MTP กิน VRAM ~2.1 GB ทำให้ `expert-cache` หดเหลือ 280 slots | ❌ ไม่คุ้มบนการ์ด 8 GB (ช้ากว่าไม่ใส่ MTP) |
 | Strata GGUF `IQ4_XS` + DFlash2 `Q4_0` | แพ็กได้ 212 MiB | *(รอ upstream)* | — | — | `Strata v0.2.28` & `main` (`dflash2.cpp:232`) ยังล็อกทรง Flash-Next (`N=2560, NH=32, NKV=8`) | ⏳ แพ็กเตรียมรอไว้ เมื่อ Strata รองรับ Qwen4 DFlash2 จะเร็วขึ้นอีก |
@@ -46,7 +64,7 @@
 
 1. **`--ple-io direct` (ปลดล็อก RAM 10.7 GiB):** Qwen4-35B-A3B มีตาราง Per-Layer Embedding / Engram ขนาด **10.7 GiB** ปกติจะกิน RAM จนไม่พอเก็บ MoE Experts — Flag `--ple-io direct` ให้อ่าน PLE จาก NVMe โดยตรง (ใช้เวลาเพียง **0.9–11 ms** ต่อรอบ) ทำให้ RAM 32 GB เหลือพอเก็บ MoE Experts 4-bit (`IQ4_XS`) ทั้ง **15.94 GiB** โดยไม่เกิด SSD thrashing
 2. **ดัน Expert Cache บน VRAM ให้สุด (`--kv q4_0 --kv-grow --expert-cache 1920 --expert-cache-per-layer`):** บีบ KV Cache เป็น `q4_0` แบบโตตามจริง ทำให้ยัด hot experts ลง RTX 4060 Ti 8 GB ได้ถึง **1,920 slots** (Hit rate ในงานจริง **72–94%**) โดยยังเหลือ VRAM ~400–500 MiB ไม่ล้น WDDM
-3. **`--prefill 2048`:** ดันความเร็ว Prefill 14k tokens จาก `249 tok/s` (`llama.cpp` 57.5 s) → **`1,397 tok/s` (10.2 s)** และทำให้ Agent 63 steps มี Avg TTFT เพียง **6.8s**
+3. **`--prefill 2048`:** ดันความเร็ว Prefill 14k tokens จาก `249 tok/s` (`llama.cpp` 57.5 s) → **`1,397 tok/s` (10.2 s)** และทำให้ Agent Superpowers ยาว 104 steps (5.1M tokens) มี Avg TTFT เพียง **4.4s** (Cache hit 96%)
 4. **CPU Vision (`gpu: false, threads: 12`):** รัน `strata-vision.exe` + `mmproj-BF16` บน CPU — **กิน VRAM 0 MB** ไม่ไปแย่ง expert cache ของข้อความ และอ่านภาพสกรีนช็อตภาษาไทยจบใน **~12.4 วินาที**
 5. **Wisp v3.3 ไทย (`wisp/build_wisp_head.py`) — แก้หลุดจีน 0/8 โดยไม่ต้องลง Rust:**
    - พอร์ตสูตร **Rank-3 Ridge (`lambda=16000`) + Thai/Hanzi/Foreign token mask** จาก `centillex/Qwen4-35B-A3B-TH-GGUF` เป็น Python/NumPy ล้วนๆ
@@ -67,9 +85,11 @@
 ```text
 .
 ├── assets/
-│   ├── dsh-session-stats.png          # สถิติ DeepSeek Harness จริง (47 steps, 39 tok/s, TTFT 6.8s)
+│   ├── dsh-superpowers-104steps.png   # จบงานจริง Superpowers (104 steps, 40 tok/s, TTFT 4.4s, 5.1M tok, Cache 96%)
+│   ├── dsh-session-stats.png          # สถิติกลางเซสชัน DeepSeek Harness (47 steps, 39 tok/s, TTFT 6.8s)
 │   ├── task-manager-processes.jpg     # งานจริง 63 steps 40 tok/s + strata 17.6 GB + VmmemWSL 500 MB
-│   └── task-manager-gpu.png           # RTX 4060 Ti 100%, 7.4/8.0 GB VRAM, NVMe 3%
+│   ├── task-manager-gpu.png           # RTX 4060 Ti 100%, 7.4/8.0 GB VRAM, NVMe 3%
+│   └── terminal-raw-benchmark.jpg     # ตาราง Raw Terminal Benchmark (CLI เปล่า ไม่มี Tool Call)
 ├── configs/
 │   ├── strata_iq4xs.example.json      # Config Strata (Wisp Thai + CPU Vision + 128K + PLE direct)
 │   ├── dsh-provider.example.yml       # ตัวอย่าง Provider + Web Search สำหรับ DeepSeek Harness
