@@ -24,9 +24,11 @@
 |---|---|
 | ![Task Manager Processes](assets/task-manager-processes.jpg) | ![Task Manager GPU](assets/task-manager-gpu.png) |
 
-**ตัวอย่างหน้าเว็บจริงที่โมเดลสร้างจนจบในเซสชัน 104 steps (`Pokémon Explorer` — React + Vite + PokeAPI):** ตรวจ QA บนเบราว์เซอร์จริงผ่านครบ **10/10 ข้อ** (Grid 20 การ์ด + official-artwork, ค้นหาสด, กรอง 20 ประเภทจาก `/api/v2/type`, Load More +20, Modal รายละเอียด + 6 Stats, Dark/Light mode, Hover lift, Responsive มือถือ 0 overflow, 0 console error, 0 หลุดอักษรจีน)
+**ตัวอย่าง Prompt → หน้าเว็บจริงที่โมเดลสร้างจนจบในเซสชัน 104 steps (`Pokémon Explorer` — React + Vite + PokeAPI):** ตรวจ QA บนเบราว์เซอร์จริงผ่านครบ **10/10 ข้อ** (Grid 20 การ์ด + official-artwork, ค้นหาสด, กรอง 20 ประเภทจาก `/api/v2/type`, Load More +20, Modal รายละเอียด + 6 Stats, Dark/Light mode, Hover lift, Responsive มือถือ 0 overflow, 0 console error, 0 หลุดอักษรจีน)
 
-![Pokemon Explorer Web Output](assets/pokemon-explorer-output.png)
+| Prompt ที่สั่ง (ภาษาไทย + สกิล Superpowers) | หน้าเว็บจริงที่ได้ (QA ผ่าน 10/10, 0 Console Error) |
+|---|---|
+| ![Pokemon Explorer Prompt](assets/pokemon-explorer-prompt.png) | ![Pokemon Explorer Web Output](assets/pokemon-explorer-output.png) |
 
 ### 2) เทสต์ Raw Terminal Benchmark (CLI เปล่า ไม่มี Tool Call / ไม่มี Superpowers)
 
@@ -94,6 +96,7 @@
 ├── assets/
 │   ├── dsh-superpowers-104steps.png   # จบงานจริง Superpowers (104 steps, 40 tok/s, TTFT 4.4s, 5.1M tok, Cache 96%)
 │   ├── dsh-session-stats.png          # สถิติกลางเซสชัน DeepSeek Harness (47 steps, 39 tok/s, TTFT 6.8s)
+│   ├── pokemon-explorer-prompt.png    # Prompt ภาษาไทย 10 ข้อที่ใช้สั่งสร้างเว็บ Pokémon Explorer
 │   ├── pokemon-explorer-output.png    # หน้าเว็บจริงที่โมเดลสร้าง (React + Vite + PokeAPI, QA ผ่าน 10/10)
 │   ├── task-manager-processes.jpg     # งานจริง 63 steps 40 tok/s + strata 17.6 GB + VmmemWSL 500 MB
 │   ├── task-manager-gpu.png           # RTX 4060 Ti 100%, 7.4/8.0 GB VRAM, NVMe 3%
