@@ -1,7 +1,9 @@
-# Local Strata GGUF server for Qwen4-35B-A3B Uncensored IQ4_XS
-# (--ple-io direct, --prefill 2048, --kv q4_0, --expert-cache 1920, Wisp Thai head + CPU Vision)
+# Local Strata 0.1.76 GGUF server for Qwen4-35B-A3B Uncensored IQ4_XS
+# (4-bit full, --ple-io direct, --prefill 2048, --kv q4_0, Qwen4 DFlash2 Q4_0, Wisp Thai head + CPU Vision)
 # Benchmarked on RTX 4060 Ti 8 GB + 32 GB RAM:
-#   Code 44.6 tok/s | Prose 41.6 tok/s | 14k prefill 1,397 tok/s (10.2 s) | Real 63-step agent 39-41 tok/s
+#   CLI Code 80.0 tok/s (Live API 95.1 tok/s) | Prose 56.4 tok/s (Thai API 53.3 tok/s) |
+#   14k prefill 1,393 tok/s (10.2 s) | 14k decode 53.4-60.0 tok/s |
+#   Real DSH Agent (Superpowers + ui-ux-pro-max + Chrome 3 tabs): 52 tok/s, avg TTFT 3.3 s
 # OpenAI + Anthropic API -> http://127.0.0.1:8098/v1
 #
 # Usage:
@@ -46,5 +48,10 @@ if ($NoSearch) {
 }
 
 $env:PYTHONPATH = $strataDir
+# Required for Qwen4 DFlash2 + full 15.94 GiB RAM expert arena on 32 GB Windows systems:
+$env:STRATA_DF2_HEAD = 'native'
+$env:STRATA_RAM_KEEP_GIB = '0'
+$env:STRATA_RESIDENT_HEADROOM_GIB = '1.5'
+
 Set-Location $strataDir
 & $pyExe -m serve.server --engine strata --config $Config --host 127.0.0.1 --port $Port --no-api-key

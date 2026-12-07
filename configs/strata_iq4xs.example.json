@@ -10,7 +10,17 @@
   ],
   "tokenizer": "D:\\AI\\qwen4unc\\strata_iq4xs\\pack\\tokenizer",
   "mtp": false,
-  "drafting": "off",
+  "drafting": "dflash2",
+  "dflash2": {
+    "pack": "D:\\AI\\qwen4unc\\dflash2\\qwen4_dflash2_q4.pack",
+    "family": "qwen4",
+    "tap": "block-input"
+  },
+  "env": {
+    "STRATA_DF2_HEAD": "native",
+    "STRATA_RAM_KEEP_GIB": "0",
+    "STRATA_RESIDENT_HEADROOM_GIB": "1.5"
+  },
   "vision": {
     "exe": "D:\\AI\\qwen4unc\\strata\\strata-vision.exe",
     "mmproj": "D:\\AI\\qwen4unc\\models\\mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf",
@@ -31,11 +41,17 @@
     "--kv", "q4_0",
     "--kv-grow",
     "--max-context", "131072",
-    "--spec", "2",
     "--prefill", "2048",
-    "--expert-cache", "1920",
+    "--expert-cache", "1700",
     "--expert-cache-per-layer",
     "--expert-profile", "D:\\AI\\qwen4unc\\strata_iq4xs\\profile_qwen4.bin",
-    "--expert-profile-save", "D:\\AI\\qwen4unc\\strata_iq4xs\\profile_qwen4.bin"
+    "--expert-profile-save", "D:\\AI\\qwen4unc\\strata_iq4xs\\profile_qwen4.bin",
+    "--draft", "dflash2",
+    "--draft-model", "D:\\AI\\qwen4unc\\dflash2\\qwen4_dflash2_q4.pack",
+    "--draft-tap", "block-input",
+    "--draft-fallback", "none",
+    "--spec", "8",
+    "--draft-conf", "0.35",
+    "--pipeline-windows", "0"
   ]
 }

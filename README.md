@@ -1,26 +1,32 @@
 <a id="english"></a>
-# Qwen4-35B-A3B Uncensored (IQ4_XS) on 8 GB VRAM + 32 GB RAM — Strata + Wisp Thai + CPU Vision + SearXNG
+# Qwen4-35B-A3B Uncensored (IQ4_XS) on 8 GB VRAM + 32 GB RAM — Strata 0.1.76 + DFlash2 + Wisp Thai + CPU Vision + SearXNG
 
 > 🌐 **Language:** **English** | [ภาษาไทย (Thai Version)](#thai)
 
-Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wisp v3.3 Thai anti-Hanzi-leak patch + CPU Vision (0 MB VRAM) + free local SearXNG Web Search** on a consumer desktop (**RTX 4060 Ti 8 GB + 32 GB RAM + NVMe SSD**) at **39–44.6 tok/s** and **1,397 tok/s 14k prefill (10.2 s — 5.6× faster than `llama.cpp`)** for **$0**.
+Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2 speculative decoding (`Q4_0`, 232 MiB VRAM) + 128K context + Wisp v3.3 Thai anti-Hanzi-leak patch + CPU Vision (0 MB VRAM) + free local SearXNG Web Search** on a consumer desktop (**RTX 4060 Ti 8 GB + 32 GB RAM + NVMe SSD**) at **`80.0 tok/s` CLI Code (`95.1 tok/s` live API decode)**, **`56.4 tok/s` Prose (`53.3 tok/s` Thai API)**, **`1,393 tok/s` 14k prefill (10.2 s — 5.6× faster than `llama.cpp`)**, and **`52 tok/s` real-world Coding Agent throughput** for **$0**.
 
-> Tested end-to-end in **DeepSeek Harness with the Superpowers agent workflow** (building a full React + Vite + PokeAPI web app via strict TDD in one session: **6 turns · 104 steps · 5.1M tokens · 46% context (~60k tok) · 96% cache hit**) — sustained **`40 tok/s`**, avg TTFT **`4.4 s`**, GPU **`7.4/8.0 GB VRAM (67 °C)`**, NVMe disk **`1–3%`**, and WSL2 SearXNG down to **`~500 MB RAM`**. Every other local model we tested broke mid-workflow under Superpowers, whereas this stack finished all 104 steps with barely any speed drop from the raw terminal benchmark.
+> **Latest (Strata Engine `0.1.76` + Qwen4 DFlash2 `Q4_0`):** Tested end-to-end in **DeepSeek Harness** with **both `superpowers` AND `ui-ux-pro-max` skills loaded + 3 Chrome tabs open** on 32 GB RAM — built & self-verified the `Pokémon Explorer` web app (dark mode + Charizard detail modal) in **2 turns · 44 steps · 2.1M tokens · 96% cache hit · 47% context** at **`52 tok/s`** sustained and **`3.3 s`** avg TTFT (**+30% faster** than Strata `0.1.74` `40 tok/s`, and **3.2×–4.3× faster** than tuned Unsloth `llama.cpp` + MTP Q4's `12–16 tok/s` under DSH + Superpowers!).
 
 ---
 
 <a id="proof"></a>
-## Real-World Proof (Superpowers Agent vs Raw Terminal Benchmark)
+## Real-World Proof (DFlash2 52 tok/s Agent vs 0.1.74 40 tok/s Baseline vs Raw CLI)
 
-### 1) DeepSeek Harness + Superpowers Workflow (104 Steps Completed, Tool Calls + Vision + Browser)
+### 1) Latest: Strata `0.1.76` + Qwen4 DFlash2 (`52 tok/s` · `3.3 s` TTFT · Superpowers + `ui-ux-pro-max` + Chrome 3 Tabs)
 
-- **End-to-end result:** Completed the full **Superpowers** workflow (planning → RED/GREEN TDD tests → implementation → screenshot verification `desktop-light.png` / `modal.png` → starting dev server & opening `http://localhost:5173`) across **6 turns · 104 steps (`29m4s` LLM time · `4m4s` tool time · `5.1M` tokens · `96%` cache hit · `46%` context)** with zero workflow derailment and zero unintended Chinese characters.
-- **Speed vs Raw Terminal Benchmark (below):**
-  - Raw CLI benchmark (*no large system prompt, no Superpowers skill injection, no tool calling*): **`44.6 tok/s` (Code)** / **`41.6 tok/s` (Prose)**.
-  - Real-world 104-step Superpowers agent with tool calls & ~60k context: sustained **`40 tok/s`** (**only ~1.6–4.6 tok/s drop from raw CLI**) with **`4.4 s`** avg TTFT.
-  - *Note: Other local models tested with Superpowers failed mid-run; this setup is the only local stack that completed all 104 steps cleanly.*
+- **Real-world load:** DeepSeek Harness running **both `superpowers` and `ui-ux-pro-max` skills** simultaneously while **Chrome (3 tabs)** remained open on the 32 GB Windows desktop.
+- **Session statistics:** **2 turns · 44 steps** · LLM time **`12m22s`** · Tool time **`3m31s`** · Avg TTFT **`3.3 s`** *(down 25% from `4.4 s`)* · Sustained **`52 tok/s`** *(up +30% from `40 tok/s`)* · **`2.1M` tokens** · **`96%` cache hit** · **`47%` context** · **0 Chinese leaks** · agent autonomously captured and verified Dark Mode + Charizard detail modal screenshots.
 
-| Finished Run: Superpowers 104 steps (`40 tok/s`, TTFT `4.4s`, `5.1M tok`, `96%` cache) | Mid-Session: 47 steps (`39 tok/s`, TTFT `6.8s`, `2.1M tok`) |
+| Strata `0.1.76` + DFlash2 Stats (`52 tok/s`, TTFT `3.3s`, 44 steps, `96%` cache) | Self-Verified Dark Mode + Charizard Modal & Clean Thai Output |
+|---|---|
+| ![DSH DFlash2 52 tok/s Stats](assets/dsh-dflash2-52tps-stats.png) | ![DSH DFlash2 Dark Mode Modal](assets/dsh-dflash2-dark-modal.jpg) |
+
+### 2) Baseline: Strata `0.1.74` Without DFlash2 (104-Step Full TDD Superpowers Run @ `40 tok/s`)
+
+- **End-to-end stress test:** Completed the full **Superpowers** workflow (planning → RED/GREEN TDD tests → implementation → screenshot verification `desktop-light.png` / `modal.png` → dev server on `http://localhost:5173`) across **6 turns · 104 steps (`29m4s` LLM time · `4m4s` tool time · `5.1M` tokens · `96%` cache hit · `46%` context)** at **`40 tok/s`**, avg TTFT **`4.4 s`**, GPU **`7.4/8.0 GB VRAM (67 °C)`**, NVMe disk **`1–3%`**, and WSL2 SearXNG at **`500 MB RAM`**.
+- *Note: Other local models tested with Superpowers failed mid-run; this Qwen4-35B-A3B `IQ4_XS` + Strata stack completed all 104 steps cleanly.*
+
+| Baseline 104-Step Run (`40 tok/s`, TTFT `4.4s`, `5.1M tok`, `96%` cache) | Mid-Session: 47 steps (`39 tok/s`, TTFT `6.8s`, `2.1M tok`) |
 |---|---|
 | ![DSH Superpowers 104 steps](assets/dsh-superpowers-104steps.png) | ![DSH Session Stats](assets/dsh-session-stats.png) |
 
@@ -34,9 +40,9 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
 |---|---|
 | ![Pokemon Explorer Prompt](assets/pokemon-explorer-prompt.png) | ![Pokemon Explorer Web Output](assets/pokemon-explorer-output.png) |
 
-### 2) Raw Terminal Benchmark (CLI Only — No Tool Calling / No Superpowers)
+### 3) Raw Terminal Benchmark (Pre-DFlash2 Baseline CLI — No Tool Calling / No Superpowers)
 
-> Direct CLI benchmark (`strata.exe` / `llama-server`) on short `Code`, `Prose`, and `14k Needle` prompts **without tool calling or agent harness overhead**, measuring peak raw engine throughput on RTX 4060 Ti 8 GB + 32 GB RAM.
+> Direct CLI benchmark (`strata.exe` `0.1.74` / `llama-server`) on short `Code`, `Prose`, and `14k Needle` prompts **without tool calling or agent harness overhead** (before upgrading to `0.1.76` + DFlash2, which pushed CLI Code to **`79.97 tok/s`** and Live API Code to **`95.1 tok/s`**).
 
 ![Raw Terminal Benchmark](assets/terminal-raw-benchmark.jpg)
 
@@ -50,40 +56,44 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
 
 | Method / Engine | Quantization | Code (t/s) | Prose (t/s) | 14k Prefill | Summary / Verdict |
 |---|---|---:|---:|---:|---|
-| **🏆 Strata GGUF (`--prefill 2048`)**<br>*Main stack: Wisp Thai + CPU Vision* | Full 4-bit `IQ4_XS`<br>+ Wisp `Q8_0` 540 MB | **44.6**<br>*(104-step: **40**)* | **41.6** | **1,397 t/s**<br>*(10.2 s)* | **Best overall** · 128K · 0-VRAM Vision · Tool 6/6 · 0/8 Hanzi leaks · Superpowers 104 steps passed |
-| Strata GGUF (`--prefill 1024`) | Full 4-bit `IQ4_XS` | 44.6 | 41.6 | 981 t/s<br>*(14.5 s)* | Alternative if prioritizing 14k decode (**43.2 t/s** vs 32.8 t/s) |
-| Strata GGUF + MTP `Q8_0` | 4-bit + 2.0 GB MTP | 26.9–31.4 | — | — | ❌ Worse on 8 GB VRAM (MTP uses ~2.1 GB VRAM, shrinking expert cache to 280 slots) |
-| Strata GGUF + DFlash2 `Q4_0` | 4-bit + 212 MiB pack | *(pending upstream)* | — | — | ⏳ Pre-packed and ready; awaiting Qwen4 shape support in Strata |
-| Strata `SC117 Compact` (`--spec 1`) | 2.13 bpw (11.5 GB) | **51.0** | 29.5–29.8 | 542–715 t/s<br>*(19.9–26.3 s)* | Fast, but lower fidelity (~89.3% BF16 match) and no direct Wisp head support |
-| Strata `SC117 Balanced` | 4.85 bpw (22.6 GB) | 13.8 | — | — | ❌ Fails RAM pinning on 32 GB RAM (spills 17.7 GiB / 512 tok to SSD) |
-| Strata `SC117 Ultra` | 6.21 bpw (28.1 GB) | 8.95 | — | — | ❌ Unusable on 32 GB RAM (spills 59.9 GiB / 512 tok to SSD) |
-| `llama.cpp` tuned (`-t 6 -tb 14`, MTP Q4) | 4-bit `IQ4_XS` + 1.27 GB | 34.5<br>*(warm 42–46)* | 29.6<br>*(warm 37–39)* | 249 t/s<br>*(57.5 s)* | Fallback (`serve_llamacpp.ps1`) · Prefill is **5.6× slower** than Strata |
-| `llama.cpp` default (`-t 14`, MTP Q8) | 4-bit `IQ4_XS` + 2.02 GB | 29.3 | 26.1 | 246 t/s<br>*(58.1 s)* | 13–18% slower than tuned `-t 6 -tb 14` + requantized MTP `Q4_K_M` |
+| **🏆 Strata `0.1.76` + DFlash2 (`--spec 8 --draft-conf 0.35`)**<br>*Main stack: Wisp Thai + CPU Vision + `RAM_KEEP_GIB=0`* | Full 4-bit `IQ4_XS`<br>+ DFlash2 `Q4_0` 212 MiB<br>+ Wisp `Q8_0` 540 MB | **80.0** *(AL 3.76)*<br>Live API: **95.1**<br>*(Agent: **52**)* | **56.4** *(AL 1.98)*<br>Thai API: **53.3** | **1,393 t/s**<br>*(10.2 s)* | **Best overall** · +87% CLI / +30% Agent vs `0.1.74` · 14k decode **53.4 t/s** · 128K · 0-VRAM Vision · 0/8 Hanzi · Tool 6/6 |
+| Strata `0.1.76` + DFlash2 (`--spec 6 --draft-conf 0.35`) | Full 4-bit `IQ4_XS` + DFlash2 `Q4_0` | 66.2 *(AL 3.44)* | 57.7 *(AL 1.97)* | 1,271 t/s<br>*(11.2 s)* | Best **14k long-context decode (`60.0 t/s`, AL 2.60)** |
+| Strata `0.1.76` + DFlash2 (`--spec 8 --draft-conf 0.25`) | Full 4-bit `IQ4_XS` + DFlash2 `Q4_0` | 67.0 | **64.6** *(AL 2.03)* | — | Highest short-context Prose speed |
+| Strata `0.1.74` / `0.1.76` Plain (`--prefill 2048`, no DFlash2) | Full 4-bit `IQ4_XS` + Wisp `Q8_0` | 42.8–44.6<br>*(104-step: **40**)* | 41.6–45.3 | **1,397 t/s**<br>*(10.2 s)* | Previous main stack · solid baseline without speculative draft |
+| Strata `0.1.74` Plain (`--prefill 1024`, no DFlash2) | Full 4-bit `IQ4_XS` | 44.6 | 41.6 | 981 t/s<br>*(14.5 s)* | Plain 14k decode **43.2 t/s** (vs 32.8 t/s at `--prefill 2048`) |
+| Strata GGUF + MTP `Q8_0` | 4-bit + 2.0 GB MTP | 26.9–31.4 | — | — | ❌ Worse on 8 GB VRAM (MTP steals ~2.1 GB VRAM, shrinking expert cache to 280 slots) |
+| Strata `SC117 Compact` (`--spec 1`) | 2.13 bpw (11.5 GB) | 51.0 | 29.5–29.8 | 542–715 t/s<br>*(19.9–26.3 s)* | Now beaten by full 4-bit `IQ4_XS` + DFlash2 in both speed and fidelity |
+| Strata `SC117 Balanced` / `Ultra` | 4.85 / 6.21 bpw (22.6 / 28.1 GB) | 13.8 / 8.95 | — | — | ❌ Fails RAM pinning on 32 GB RAM (spills 17.7–59.9 GiB / 512 tok to SSD) |
+| `llama.cpp` tuned (`-t 6 -tb 14`, MTP Q4) | 4-bit `IQ4_XS` + 1.27 GB | 34.5 *(warm 42–46)*<br>*(DSH Agent: **12–16**)* | 29.6 *(warm 37–39)* | 249 t/s<br>*(57.5 s)* | Fallback (`serve_llamacpp.ps1`) · Prefill **5.6× slower**; Agent **3.2–4.3× slower** |
+| `llama.cpp` default (`-t 14`, MTP Q8) | 4-bit `IQ4_XS` + 2.02 GB | 29.3 | 26.1 | 246 t/s<br>*(58.1 s)* | 13–18% slower than tuned `-t 6 -tb 14` + MTP `Q4_K_M` |
 
-- **Decode at 14k context:** `llama.cpp` ~23–25 t/s · `SC117 Compact` 29–35 t/s · `Strata IQ4_XS (--prefill 2048)` **32.8 t/s** · `Strata IQ4_XS (--prefill 1024)` **43.2 t/s**.
-- **Measured hardware ceilings:** On Windows 8 GB VRAM, `llama.cpp` `-ub >= 1024` or `--n-cpu-moe <= 36` triggers WDDM VRAM spill and halves throughput. For DFlash2, `Strata v0.2.28` and `main` (`engine/src/core/dflash2.cpp:232`) currently hardcode Flash-Next geometry (`N=2560, NH=32, NKV=8`) rather than Qwen4 (`N=2048, NH=16, NKV=2`).
+- **Decode at 14k context:** `llama.cpp` ~23–25 t/s · `Strata Plain` 32.8–43.2 t/s · **`Strata 0.1.76 + DFlash2` `53.4–60.0 t/s`!**
+- **Optional `0.1.76` flags tested on RTX 4060 Ti 8 GB (`sm_89`):** `STRATA_NV8211=1` scored `77.43 t/s` and `STRATA_UBTREE=1` scored `60.12 t/s` — both slower than default `0.1.76` DFlash2 (`79.97 t/s`), so leave both **OFF**.
+- **Measured hardware ceilings:** On Windows 8 GB VRAM, `llama.cpp` `-ub >= 1024` or `--n-cpu-moe <= 36` triggers WDDM VRAM spill and halves throughput.
 
 ### 2) Comparison vs Google Colab (When Paid Credits Are Worth It)
 
 | Colab GPU / Stack | Quant / Engine | Code (t/s) | Prose (t/s) | Prefill | Notes |
 |---|---|---:|---:|---:|---|
-| **L4 (24 GB)** — `llama.cpp` + MTP Q4 (`-Ncm 6`) | `IQ4_XS` + Vision + 128K | 50.2 | 40.0 | ~2,200 t/s | ~2.3 units/hr — **free local Strata nearly matches L4, eliminating L4 spend** |
-| **A100 (40 GB)** — `Strata v0.2.28` (`cuda12`) | `Balanced` Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | High | ~8 s load; requires `cuda12` build (`cuda13` build lacks `sm_80`) |
+| **L4 (24 GB)** — `llama.cpp` + MTP Q4 (`-Ncm 6`) | `IQ4_XS` + Vision + 128K | 50.2 | 40.0 | ~2,200 t/s | ~2.3 units/hr — **free local Strata `0.1.76` + DFlash2 now BEATS paid Colab L4 (`80–95` vs `50.2` Code, `56` vs `40` Prose)!** |
+| **A100 (40 GB)** — `Strata` (`cuda12`) | `Balanced` Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | High | ~8 s load; requires `cuda12` build (`cuda13` build lacks `sm_80`) |
 | **A100 (40 GB)** — `vLLM W4A16 + DFlash2` *(RAM)* | W4A16 Uncensored + DFlash2 | **358**<br>*(4-stream: 965)* | **158** | **~7,000 t/s**<br>*(123k in 17 s)* | **Fastest** — worth Colab credits only for 350+ t/s or multi-stream batching |
 
 ---
 
 ## Why This Stack Works on 8 GB VRAM + 32 GB RAM
 
-1. **`--ple-io direct` (frees 10.7 GiB of RAM):** Qwen4-35B-A3B includes a **10.7 GiB** Per-Layer Embedding (Engram) table. Reading it directly from NVMe takes only **0.9–11 ms** per step without locking system RAM, leaving enough of 32 GB RAM to hold all **15.94 GiB** of 4-bit `IQ4_XS` MoE experts with zero SSD thrashing.
-2. **Maximized VRAM Expert Cache (`--kv q4_0 --kv-grow --expert-cache 1920 --expert-cache-per-layer`):** Quantized growing KV cache leaves enough VRAM on the RTX 4060 Ti 8 GB for **1,920 hot expert slots** (72–94% hit rate in real coding sessions) with ~400–500 MiB headroom to avoid WDDM spills.
-3. **`--prefill 2048`:** Accelerates 14k prefill from `249 tok/s` (`llama.cpp`, 57.5 s) to **`1,397 tok/s` (10.2 s)** and keeps 104-step agent average TTFT at **`4.4 s`**.
-4. **Zero-VRAM CPU Vision (`gpu: false, threads: 12`):** Runs `strata-vision.exe` + `mmproj-BF16` entirely on CPU — steals **0 MB VRAM** from the expert cache and reads Thai UI screenshots in ~12.4 s.
-5. **Pure-Python Wisp v3.3 Thai Patch (`wisp/build_wisp_head.py`):**
+1. **Qwen4 CUDA DFlash2 (`Q4_0`, 212 MiB on disk / `232 MiB` VRAM):** Strata Engine `0.1.76` (commit `61c21fe` inside `f0ba0f79a3`) adds native Qwen4 (`N=2048, NH=16, NKV=2`) causal block-attention DFlash2 support. Unlike MTP `Q8_0` (~2.1 GB VRAM, which crushed the 8 GB expert cache), `Q4_0` DFlash2 with `--q4_0-selector` uses only **`232 MiB` VRAM**, leaving **`1,700` expert cache slots** (`~459–500 MiB` free VRAM headroom) and boosting Code decode **+87%** (`42.8` → **`80.0` CLI / `95.1` live API**) and real DSH Agent speed **+30%** (`40` → **`52 tok/s`**, TTFT `4.4 s` → **`3.3 s`**). Always set **`STRATA_DF2_HEAD=native`** and **`--draft-tap block-input --spec 8 --draft-conf 0.35 --pipeline-windows 0`**.
+2. **`STRATA_RAM_KEEP_GIB=0` + `STRATA_RESIDENT_HEADROOM_GIB=1.5` (Critical in `0.1.76`!):** `serve.server` in `0.1.76` defaults to `--ram-keep-gib 7`, which reserves 7 GiB of RAM and evicts part of the `15.94 GiB` expert arena on 32 GB Windows systems (throttling live API speed to ~51–63 tok/s). Setting `STRATA_RAM_KEEP_GIB=0` restores full RAM pinning and unlocks **`95.1 tok/s`** live OpenAI API Code decode while staying smooth at **`52 tok/s`** in DSH even with **Chrome (3 tabs)** open.
+3. **`--ple-io direct` (frees 10.7 GiB of RAM):** Qwen4-35B-A3B includes a **10.7 GiB** Per-Layer Embedding (Engram) table. Reading it directly from NVMe takes only **0.9–11 ms** per step without locking system RAM, leaving enough of 32 GB RAM to hold all **15.94 GiB** of 4-bit `IQ4_XS` MoE experts with zero SSD thrashing.
+4. **Maximized VRAM Expert Cache (`--kv q4_0 --kv-grow --expert-cache 1700 --expert-cache-per-layer`):** Quantized growing KV cache leaves enough VRAM on the RTX 4060 Ti 8 GB for **`1,700` hot expert slots** alongside DFlash2 `Q4_0` (use `1920` if running without DFlash2), keeping `~450–500 MiB` headroom to avoid WDDM spills.
+5. **`--prefill 2048`:** Accelerates 14k prefill from `249 tok/s` (`llama.cpp`, 57.5 s) to **`1,393 tok/s` (10.2 s)** and keeps real agent average TTFT at **`3.3 s`**.
+6. **Zero-VRAM CPU Vision (`gpu: false, threads: 12`):** Runs `strata-vision.exe` + `mmproj-BF16` entirely on CPU — steals **0 MB VRAM** from DFlash2 & the expert cache and reads Thai UI screenshots in ~12.5 s.
+7. **Pure-Python Wisp v3.3 Thai Patch (`wisp/build_wisp_head.py`):**
    - Exact Python/NumPy port of `centillex/Qwen4-35B-A3B-TH-GGUF` (`qwen4_thai_fix.wisp` v3.3: Rank-3 Ridge `lambda=16000` + Thai/Hanzi/foreign token mask).
-   - Writes a standalone **540 MB** `Q8_0` `output.weight` GGUF preserving all 61 non-tokenizer `qwen4exp.*` metadata KVs for `--native-head-gguf` — no Rust compiler, no `gguf-py` dependency, and no 32 GB full-model rewrite.
-   - Verified: **0/8 unintended Hanzi leaks** on Thai prompts, intentional Chinese translation preserved (`สวัสดี (你好) ขอบคุณ (谢谢)`), **6/6 tool calls**.
-6. **Local SearXNG + WSL2 Tuning (1.68 GB → 500 MB RAM):**
+   - Writes a standalone **540 MB** `Q8_0` `output.weight` GGUF preserving all 61 non-tokenizer `qwen4exp.*` metadata KVs for `--native-head-gguf` — works seamlessly with DFlash2 (`STRATA_DF2_HEAD=native`), no Rust compiler, no `gguf-py` dependency, and no 32 GB full-model rewrite.
+   - Verified under `0.1.76` + DFlash2: **0/8 unintended Hanzi leaks** on Thai prompts, intentional Chinese translation preserved (`สวัสดี (你好) ขอบคุณ (谢谢)`), **6/6 tool calls** (60–84 tok/s).
+8. **Local SearXNG + WSL2 Tuning (1.68 GB → 500 MB RAM):**
 
 | WSL2 Tuning Stage (for Local SearXNG Web Search) | Windows `vmmemWSL` | Ubuntu `used` RAM | Windows Free RAM |
 |---|---:|---:|---:|
@@ -98,20 +108,25 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
 ```text
 .
 ├── assets/
-│   ├── dsh-superpowers-104steps.png   # Finished 104-step Superpowers run (40 tok/s, TTFT 4.4s, 5.1M tok, 96% cache)
-│   ├── dsh-session-stats.png          # Mid-session stats (47 steps, 39 tok/s, TTFT 6.8s)
+│   ├── dsh-dflash2-52tps-stats.png    # Strata 0.1.76 + DFlash2 stats (52 tok/s, TTFT 3.3s, 44 steps, 96% cache)
+│   ├── dsh-dflash2-dark-modal.jpg     # Agent self-verified Dark Mode + Charizard Modal & clean Thai output
+│   ├── dsh-superpowers-104steps.png   # Baseline 0.1.74 104-step Superpowers run (40 tok/s, TTFT 4.4s, 5.1M tok)
+│   ├── dsh-session-stats.png          # Baseline mid-session stats (47 steps, 39 tok/s, TTFT 6.8s)
 │   ├── pokemon-explorer-prompt.png    # 10-point Thai prompt used to generate Pokémon Explorer
 │   ├── pokemon-explorer-output.png    # Live rendered web app (React + Vite + PokeAPI, 10/10 QA pass)
 │   ├── task-manager-processes.jpg     # 63 steps @ 40 tok/s + strata 17.6 GB + VmmemWSL 500 MB
 │   ├── task-manager-gpu.png           # RTX 4060 Ti 100%, 7.4/8.0 GB VRAM, NVMe 3%
-│   └── terminal-raw-benchmark.jpg     # Raw CLI benchmark table (no tool calls)
+│   └── terminal-raw-benchmark.jpg     # Pre-DFlash2 raw CLI benchmark table (no tool calls)
 ├── configs/
-│   ├── strata_iq4xs.example.json      # Strata config (Wisp Thai + CPU Vision + 128K + PLE direct)
+│   ├── strata_iq4xs.example.json      # Strata 0.1.76 config (DFlash2 Q4_0 + Wisp Thai + CPU Vision + 128K + PLE direct)
 │   ├── dsh-provider.example.yml       # DeepSeek Harness provider + local SearXNG plugin snippet
 │   ├── wslconfig.example              # C:\Users\<user>\.wslconfig (1GB cap + no WSLg + autoMemoryReclaim)
 │   └── wsl.conf.example               # /etc/wsl.conf (systemd=false)
 ├── scripts/
-│   ├── serve_strata.ps1               # Main launcher (Strata + auto-start SearXNG; supports -NoSearch)
+│   ├── serve_strata.ps1               # Main launcher (Strata 0.1.76 + DFlash2 env + auto-start SearXNG; -NoSearch)
+│   ├── Start_AI.cmd                   # One-click launcher: full stack (Strata + DFlash2 + Vision + SearXNG)
+│   ├── Start_AI_NoSearch.cmd          # One-click launcher: AI only (skips SearXNG & shuts down WSL2 to save RAM)
+│   ├── Stop_AI.cmd                    # One-click stopper: stops Strata, Vision, and WSL2 (reclaims 100% RAM & VRAM)
 │   ├── serve_llamacpp.ps1             # Tuned Unsloth llama.cpp fallback launcher
 │   ├── make_qwen4_profile.py          # Generates initial 40x256 STRP v1 expert profile for Strata
 │   └── verify_wisp_vision.py          # Audits 8 Thai prompts, bilingual control, Vision, and 6/6 tool calls
@@ -130,8 +145,8 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
 
 > Examples below use `D:\AI\qwen4unc` (adjust to any NVMe SSD path).
 
-### Step 1: Prepare Strata Engine & Model
-1. Download **Strata v0.2.28** (`strata-q4-lite-...-windows-x86_64-cuda-cuda13.tar.gz` and `strata-control-...-windows-x86_64.zip` from [Niko1221/Strata](https://github.com/Niko1221/Strata)) and extract to `D:\AI\qwen4unc\strata\`.
+### Step 1: Prepare Strata `0.1.76` Engine & Base Model
+1. Download **Strata Engine `0.1.76`** (`strata-q4-lite-0.1.76-windows-x86_64-cuda-cuda13.tar.gz` and `strata-control-0.1.76-windows-x86_64.zip` from release `v0.2.28` on [Niko1221/Strata](https://github.com/Niko1221/Strata)) and extract to `D:\AI\qwen4unc\strata\`.
 2. Download model files into `D:\AI\qwen4unc\models\`:
    - `OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf` (~30 GB, from `bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF`)
    - `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` (~861 MB, for Vision)
@@ -152,7 +167,18 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
    & $PY scripts\make_qwen4_profile.py --out D:\AI\qwen4unc\strata_iq4xs\profile_qwen4.bin
    ```
 
-### Step 2: Build the Wisp v3.3 Thai Head (`wisp_thai_head_q8_0.gguf`)
+### Step 2: Pack the Qwen4 DFlash2 Draft Model (`qwen4_dflash2_q4.pack`, 212 MiB)
+1. Download `model.safetensors` (~790 MB) and `config.json` from [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) into `D:\AI\qwen4unc\dflash2\`.
+2. Pack to `Q4_0` with quantized selector codebooks (`--q4_0 --q4_0-selector` → `212.3 MiB` on disk, **`232 MiB` VRAM**):
+   ```powershell
+   & $PY D:\AI\qwen4unc\strata\tools\dflash2_pack.py `
+       D:\AI\qwen4unc\dflash2\model.safetensors `
+       D:\AI\qwen4unc\dflash2\config.json `
+       D:\AI\qwen4unc\dflash2\qwen4_dflash2_q4.pack `
+       --q4_0 --q4_0-selector
+   ```
+
+### Step 3: Build the Wisp v3.3 Thai Head (`wisp_thai_head_q8_0.gguf`)
 1. Download `qwen4_thai_activations.gguf` (~9 MB) from [centillex/Qwen4-35B-A3B-TH-GGUF](https://huggingface.co/centillex/Qwen4-35B-A3B-TH-GGUF) into `D:\AI\qwen4unc\wisp\`.
 2. Build the 540 MB patched `output.weight` GGUF (~15–30 s, requires only Python + NumPy):
    ```powershell
@@ -162,33 +188,38 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
        --out         D:\AI\qwen4unc\strata_iq4xs\wisp_thai_head_q8_0.gguf
    ```
 
-### Step 3: Configure & Launch the Server
+### Step 4: Configure & Launch the Server (CLI or One-Click `.cmd`)
 1. Copy `configs/strata_iq4xs.example.json` to `D:\AI\qwen4unc\strata_iq4xs.json` (update paths if placed elsewhere).
-2. Start the OpenAI/Anthropic-compatible API (`http://127.0.0.1:8098/v1`):
+2. Launch via PowerShell **or** double-click the `.cmd` launchers in `scripts/`:
    ```powershell
-   # Full stack (Strata + Wisp Thai + CPU Vision + auto-starts local SearXNG if installed)
+   # Full stack (Strata 0.1.76 + DFlash2 + Wisp Thai + CPU Vision + auto-starts local SearXNG)
    powershell -File scripts\serve_strata.ps1
+   # Or double-click: scripts\Start_AI.cmd
 
    # Without web search (skips SearXNG and runs `wsl --shutdown` to reclaim RAM if already running)
    powershell -File scripts\serve_strata.ps1 -NoSearch
+   # Or double-click: scripts\Start_AI_NoSearch.cmd
    ```
 3. Run the verification suite (8 Thai prompts + bilingual Chinese control + Vision + 6/6 tool calls):
    ```powershell
    & $PY scripts\verify_wisp_vision.py --image path\to\screenshot.png
    ```
 
-### Step 4 (Optional): Local SearXNG + 500 MB WSL2 Tuning
+### Step 5 (Optional): Local SearXNG + 500 MB WSL2 Tuning
 1. Install SearXNG inside WSL Ubuntu (`/opt/searxng`, `/opt/searxng-venv`, enable `formats: [html, json]` in `/etc/searxng/settings.yml`).
 2. Copy `searxng/` to `D:\AI\searxng\`, create a random secret in `D:\AI\searxng\token.txt` (never commit it!), and set User environment variable `SEARXNG_ADAPTER_KEY` to the same secret.
 3. Copy `configs/wslconfig.example` → `C:\Users\<YourUser>\.wslconfig` and `configs/wsl.conf.example` → `/etc/wsl.conf` in Ubuntu, then run `wsl --shutdown`.
 4. Add `qwen4local` (`input: [text, image]`) and `web-deepseek-api` (`http://127.0.0.1:8181`) using `configs/dsh-provider.example.yml`.
-5. Stop everything cleanly to reclaim 100% RAM & VRAM (e.g., before gaming):
+5. Stop everything cleanly to reclaim 100% RAM & VRAM (e.g., before gaming) — double-click `scripts\Stop_AI.cmd` or run:
    ```powershell
    Get-Process strata, strata-vision -ErrorAction SilentlyContinue | Stop-Process -Force
    powershell -File searxng\stop.ps1
    ```
 
 ### Known Pitfalls & Fixes
+- **`0.1.76` live API drops to ~51–63 tok/s on 32 GB RAM:** `serve.server` defaults to `--ram-keep-gib 7`, evicting the 15.94 GiB expert arena. Always set **`STRATA_RAM_KEEP_GIB=0`** and **`STRATA_RESIDENT_HEADROOM_GIB=1.5`** (already set in `configs/strata_iq4xs.example.json` and `scripts/serve_strata.ps1`).
+- **DFlash2 fails or ignores `--native-head-gguf`:** Always set **`STRATA_DF2_HEAD=native`** and pass **`--draft-tap block-input`** so DFlash2 shares the native Wisp LM head cleanly.
+- **`STRATA_NV8211=1` / `STRATA_UBTREE=1` slower on 8 GB `sm_89`:** Both reduced throughput on RTX 4060 Ti (`77.43` / `60.12` vs `79.97 tok/s`) — keep both unset.
 - **`native dense: duplicate tensor blk.0.ffn_down_shexp.weight`:** Always pass `--native-dense-gguf` pointing to `qwen4-iq4xs-trunk40.gguf` alongside `--native`.
 - **Bundled `expert-profile.bin` rejected:** The default file is `48×512` (Flash-Next); use `scripts/make_qwen4_profile.py` to generate `40×256` for Qwen4.
 - **`--native-head-gguf` reports `missing general.architecture`:** The head GGUF must retain `qwen4exp.*` metadata KVs (`wisp/build_wisp_head.py` copies all 61 non-tokenizer KVs verbatim).
@@ -203,9 +234,9 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
 
 > ⬆️ [กลับไปด้านบน (English Version)](#english) · [ดูภาพหลักฐานทั้งหมด (Screenshots)](#proof)
 
-รัน **Qwen4-35B-A3B Uncensored (4-bit `IQ4_XS` เต็ม)** แบบ **128K Context + แก้หลุดภาษาจีน (Wisp v3.3 ไทย) + อ่านรูป (CPU Vision กิน VRAM 0 MB) + ค้นเว็บฟรี (SearXNG)** บนคอมบ้านสเปก **RTX 4060 Ti 8 GB + RAM 32 GB + NVMe SSD** ได้ที่ **39–44.6 tok/s** และ **14k Prefill 1,397 tok/s (10.2 วินาที — เร็วกว่า `llama.cpp` 5.6×)** โดยเสียค่าใช้จ่าย **0 บาท**
+รัน **Qwen4-35B-A3B Uncensored (4-bit `IQ4_XS` เต็ม)** พร้อม **Qwen4 CUDA DFlash2 (`Q4_0` กิน VRAM แค่ 232 MiB) + 128K Context + แก้หลุดภาษาจีน (Wisp v3.3 ไทย) + อ่านรูป (CPU Vision กิน VRAM 0 MB) + ค้นเว็บฟรี (SearXNG)** บนคอมบ้านสเปก **RTX 4060 Ti 8 GB + RAM 32 GB + NVMe SSD** ได้ที่ **`80.0 tok/s` บน CLI Code (`95.1 tok/s` ผ่าน Live API)**, **`56.4 tok/s` บน Prose (`53.3 tok/s` ไทย API)**, **`1,393 tok/s` 14k Prefill (10.2 วินาที — เร็วกว่า `llama.cpp` 5.6×)** และ **`52 tok/s` ในงาน Coding Agent จริง** โดยเสียค่าใช้จ่าย **0 บาท**
 
-> ทดสอบจริงใน **DeepSeek Harness + สกิล Superpowers เต็มรูปแบบ** (TDD สร้างเว็บแอป `Pokémon Explorer` ครบจบในเซสชันเดียว: **6 turns · 104 steps · 5.1M tokens · Context 46% / ~60k tok · Cache hit 96%**) วิ่งนิ่งที่ **`40 tok/s`**, Avg TTFT **`4.4s`**, VRAM **`7.4/8.0 GB (67 °C)`**, SSD แทบไม่ทำงาน (**`1–3%`**), และ WSL2 SearXNG กินแรมเพียง **`~500 MB`** — โมเดล Local ตัวอื่นที่เคยลองกับสกิล Superpowers พังกลางทางทุกตัว แต่สูตรนี้รันจบครบ 104 steps ตรวจ QA หน้าเว็บจริงผ่าน **10/10 ข้อ** และความเร็วตกจากตอนเทสต์ Terminal เปล่า (*ไม่มี Tool Call / ไม่มี Superpowers*: `44.6` Code / `41.6` Prose) แค่ **~1.6–4.6 tok/s** เท่านั้น
+> **อัปเดตล่าสุด (Strata Engine `0.1.76` + Qwen4 DFlash2 `Q4_0`):** ทดสอบงานจริงใน **DeepSeek Harness** แบบโหลดทั้ง **`superpowers` + `ui-ux-pro-max` พร้อมกัน และเปิด Chrome ค้างไว้ 3 แท็บ** บนแรม 32 GB — สร้างเว็บ `Pokémon Explorer` + แคปเทสต์โหมดมืดกับ Modal Charizard เองครบจบใน **2 turns · 44 steps (`12m22s` LLM · `3m31s` Tool · 2.1M tokens · Cache hit 96% · Context 47%)** วิ่งนิ่งที่ **`52 tok/s`**, Avg TTFT **`3.3s`** (**เร็วขึ้น +30%** จาก Strata `0.1.74` เดิม `40 tok/s / 4.4s` และ **เร็วกว่า Unsloth `llama.cpp` + MTP Q4 (`12–16 tok/s`) ถึง 3.2×–4.3×!**)
 
 ---
 
@@ -217,40 +248,44 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
 
 | วิธี / Engine | ความละเอียด | Code (t/s) | Prose (t/s) | Prefill 14k | สรุป / หมายเหตุ |
 |---|---|---:|---:|---:|---|
-| **🏆 Strata GGUF (`--prefill 2048`)**<br>*วิธีหลัก: Wisp ไทย + CPU Vision* | 4-bit `IQ4_XS` เต็ม<br>+ Wisp `Q8_0` 540 MB | **44.6**<br>*(งานจริง **40**)* | **41.6** | **1,397 t/s**<br>*(10.2 s)* | **ดีที่สุดโดยรวม** · 128K · Vision 0 VRAM · Tool 6/6 · หลุดจีน 0/8 · Superpowers 104 steps ผ่าน |
-| Strata GGUF (`--prefill 1024`) | 4-bit `IQ4_XS` เต็ม | 44.6 | 41.6 | 981 t/s<br>*(14.5 s)* | ทางเลือกเน้น Decode ที่ 14k เร็วสุด (**43.2 t/s** เทียบ 32.8 t/s) |
+| **🏆 Strata `0.1.76` + DFlash2 (`--spec 8 --draft-conf 0.35`)**<br>*วิธีหลัก: Wisp ไทย + CPU Vision + `RAM_KEEP_GIB=0`* | 4-bit `IQ4_XS` เต็ม<br>+ DFlash2 `Q4_0` 212 MiB<br>+ Wisp `Q8_0` 540 MB | **80.0** *(AL 3.76)*<br>Live API: **95.1**<br>*(Agent: **52**)* | **56.4** *(AL 1.98)*<br>ไทย API: **53.3** | **1,393 t/s**<br>*(10.2 s)* | **ดีที่สุดโดยรวม** · แรงขึ้น +87% CLI / +30% Agent · 14k decode **53.4 t/s** · 128K · Vision 0 VRAM · หลุดจีน 0/8 · Tool 6/6 |
+| Strata `0.1.76` + DFlash2 (`--spec 6 --draft-conf 0.35`) | 4-bit `IQ4_XS` + DFlash2 `Q4_0` | 66.2 *(AL 3.44)* | 57.7 *(AL 1.97)* | 1,271 t/s<br>*(11.2 s)* | ทางเลือกเน้น **Decode ที่บริบท 14k เร็วสุด (`60.0 t/s`, AL 2.60)** |
+| Strata `0.1.76` + DFlash2 (`--spec 8 --draft-conf 0.25`) | 4-bit `IQ4_XS` + DFlash2 `Q4_0` | 67.0 | **64.6** *(AL 2.03)* | — | Prose สั้นเร็วสุด |
+| Strata `0.1.74` / `0.1.76` Plain (`--prefill 2048`, ไม่มี DFlash2) | 4-bit `IQ4_XS` + Wisp `Q8_0` | 42.8–44.6<br>*(104-step: **40**)* | 41.6–45.3 | **1,397 t/s**<br>*(10.2 s)* | สูตรหลักเดิมก่อน DFlash2 · เสถียร ผ่าน Superpowers 104 steps |
+| Strata `0.1.74` Plain (`--prefill 1024`, ไม่มี DFlash2) | 4-bit `IQ4_XS` เต็ม | 44.6 | 41.6 | 981 t/s<br>*(14.5 s)* | Plain 14k decode **43.2 t/s** (เทียบ 32.8 t/s ที่ `--prefill 2048`) |
 | Strata GGUF + MTP `Q8_0` | 4-bit + MTP 2.0 GB | 26.9–31.4 | — | — | ❌ ไม่คุ้มบน 8 GB (MTP กิน VRAM ~2.1 GB แคชหดเหลือ 280 slots) |
-| Strata GGUF + DFlash2 `Q4_0` | 4-bit + 212 MiB | *(รออัปเดต)* | — | — | ⏳ แพ็กเตรียมรอไว้ (Strata ยังไม่รองรับ shape ของ Qwen4) |
-| Strata `SC117 Compact` (`--spec 1`) | 2.13 bpw (11.5 GB) | **51.0** | 29.5–29.8 | 542–715 t/s<br>*(19.9–26.3 s)* | เร็วแต่ความคมต่ำกว่า (~89.3% BF16), ไม่รองรับ Wisp ไทย |
-| Strata `SC117 Balanced` | 4.85 bpw (22.6 GB) | 13.8 | — | — | ❌ แรม 32 GB ล็อกไม่พอ (spill SSD 17.7 GiB / 512 tok) |
-| Strata `SC117 Ultra` | 6.21 bpw (28.1 GB) | 8.95 | — | — | ❌ ใช้จริงไม่ได้บน 32 GB (spill SSD 59.9 GiB / 512 tok) |
-| `llama.cpp` จูนแล้ว (`-t 6 -tb 14`, MTP Q4) | 4-bit `IQ4_XS` + 1.27 GB | 34.5<br>*(warm 42–46)* | 29.6<br>*(warm 37–39)* | 249 t/s<br>*(57.5 s)* | Fallback (`serve_llamacpp.ps1`) · Prefill ช้ากว่า Strata **5.6×** |
+| Strata `SC117 Compact` (`--spec 1`) | 2.13 bpw (11.5 GB) | 51.0 | 29.5–29.8 | 542–715 t/s<br>*(19.9–26.3 s)* | โดน `IQ4_XS` 4-bit + DFlash2 แซงขาดทั้งความเร็วและความคมแล้ว |
+| Strata `SC117 Balanced` / `Ultra` | 4.85 / 6.21 bpw (22.6 / 28.1 GB) | 13.8 / 8.95 | — | — | ❌ แรม 32 GB ล็อกไม่พอ (spill SSD 17.7–59.9 GiB / 512 tok) |
+| `llama.cpp` จูนแล้ว (`-t 6 -tb 14`, MTP Q4) | 4-bit `IQ4_XS` + 1.27 GB | 34.5 *(warm 42–46)*<br>*(DSH Agent: **12–16**)* | 29.6 *(warm 37–39)* | 249 t/s<br>*(57.5 s)* | Fallback (`serve_llamacpp.ps1`) · Prefill ช้ากว่า **5.6×**, Agent ช้ากว่า **3.2–4.3×** |
 | `llama.cpp` เดิม (`-t 14`, MTP Q8) | 4-bit `IQ4_XS` + 2.02 GB | 29.3 | 26.1 | 246 t/s<br>*(58.1 s)* | ช้ากว่าหลังจูน `-t 6 -tb 14` + MTP `Q4_K_M` 13–18% |
 
-- **Decode ที่บริบท 14k:** `llama.cpp` ~23–25 t/s · `SC117 Compact` 29–35 t/s · `Strata IQ4_XS (--prefill 2048)` **32.8 t/s** · `Strata IQ4_XS (--prefill 1024)` **43.2 t/s**
-- **ข้อจำกัดที่พบ:** `llama.cpp` บน Windows 8 GB VRAM ถ้าตั้ง `-ub >= 1024` หรือ `--n-cpu-moe <= 36` จะเกิด WDDM spill ความเร็วตกครึ่ง · ส่วน `Strata v0.2.28` & `main` (`dflash2.cpp:232`) ยังฮาร์ดโค้ดรูปทรง Flash-Next (`N=2560, NH=32, NKV=8`) แทน Qwen4 (`N=2048, NH=16, NKV=2`)
+- **Decode ที่บริบท 14k:** `llama.cpp` ~23–25 t/s · `Strata Plain` 32.8–43.2 t/s · **`Strata 0.1.76 + DFlash2` `53.4–60.0 t/s`!**
+- **ผลเทสต์ Flag เสริมของ `0.1.76` บน RTX 4060 Ti 8 GB (`sm_89`):** `STRATA_NV8211=1` ได้ `77.43 t/s` และ `STRATA_UBTREE=1` ได้ `60.12 t/s` — ช้ากว่าค่าปกติ (`79.97 t/s`) ทั้งคู่ จึงแนะนำให้ **ปิดไว้**
+- **ข้อจำกัดที่พบ:** `llama.cpp` บน Windows 8 GB VRAM ถ้าตั้ง `-ub >= 1024` หรือ `--n-cpu-moe <= 36` จะเกิด WDDM spill ความเร็วตกครึ่ง
 
 ### 2) เทียบกับ Google Colab (ตัดสินใจว่าเมื่อไหร่ควรใช้เครดิต)
 
 | GPU / วิธีบน Colab | Quant / Engine | Code (t/s) | Prose (t/s) | Prefill | หมายเหตุ |
 |---|---|---:|---:|---:|---|
-| **L4 (24 GB)** — `llama.cpp` + MTP Q4 (`-Ncm 6`) | `IQ4_XS` + Vision + 128K | 50.2 | 40.0 | ~2,200 t/s | ~2.3 units/ชม. — **เครื่องบ้านฟรีไล่บี้จนแทบไม่ต้องเช่า L4** |
-| **A100 (40 GB)** — `Strata v0.2.28` (`cuda12`) | `Balanced` Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | สูง | โหลด ~8 s (ต้องใช้ build `cuda12` เพราะ `cuda13` ไม่มี `sm_80`) |
+| **L4 (24 GB)** — `llama.cpp` + MTP Q4 (`-Ncm 6`) | `IQ4_XS` + Vision + 128K | 50.2 | 40.0 | ~2,200 t/s | ~2.3 units/ชม. — **เครื่องบ้านฟรี `0.1.76` + DFlash2 แซง Colab L4 ไปแล้ว (`80–95` vs `50.2` Code, `56` vs `40` Prose)!** |
+| **A100 (40 GB)** — `Strata` (`cuda12`) | `Balanced` Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | สูง | โหลด ~8 s (ต้องใช้ build `cuda12` เพราะ `cuda13` ไม่มี `sm_80`) |
 | **A100 (40 GB)** — `vLLM W4A16 + DFlash2` *(RAM)* | W4A16 Uncensored + DFlash2 | **358**<br>*(4-stream: 965)* | **158** | **~7,000 t/s**<br>*(123k ใน 17 s)* | **เร็วสุด** — คุ้มจ่ายเฉพาะงานที่ต้องการ 350+ t/s หรือรันหลายแชทพร้อมกัน |
 
 ---
 
-## ทำไมวิธีนี้ถึงแรงบน 8 GB VRAM + 32 GB RAM?
+## ทำไมวิธีนี้ถึงแรง `80–95 tok/s` (งานจริง `52 tok/s`) บน 8 GB VRAM + 32 GB RAM?
 
-1. **`--ple-io direct` (ปลดล็อก RAM 10.7 GiB):** Qwen4-35B-A3B มีตาราง Per-Layer Embedding / Engram ขนาด **10.7 GiB** ปกติจะกิน RAM จนไม่พอเก็บ MoE Experts — Flag `--ple-io direct` ให้อ่าน PLE จาก NVMe โดยตรง (ใช้เวลาเพียง **0.9–11 ms** ต่อรอบ) ทำให้ RAM 32 GB เหลือพอเก็บ MoE Experts 4-bit (`IQ4_XS`) ทั้ง **15.94 GiB** โดยไม่เกิด SSD thrashing
-2. **ดัน Expert Cache บน VRAM ให้สุด (`--kv q4_0 --kv-grow --expert-cache 1920 --expert-cache-per-layer`):** บีบ KV Cache เป็น `q4_0` แบบโตตามจริง ทำให้ยัด hot experts ลง RTX 4060 Ti 8 GB ได้ถึง **1,920 slots** (Hit rate ในงานจริง **72–94%**) โดยยังเหลือ VRAM ~400–500 MiB ไม่ล้น WDDM
-3. **`--prefill 2048`:** ดันความเร็ว Prefill 14k tokens จาก `249 tok/s` (`llama.cpp` 57.5 s) → **`1,397 tok/s` (10.2 s)** และทำให้ Agent Superpowers ยาว 104 steps (5.1M tokens) มี Avg TTFT เพียง **4.4s** (Cache hit 96%)
-4. **CPU Vision (`gpu: false, threads: 12`):** รัน `strata-vision.exe` + `mmproj-BF16` บน CPU — **กิน VRAM 0 MB** ไม่ไปแย่ง expert cache ของข้อความ และอ่านภาพสกรีนช็อตภาษาไทยจบใน **~12.4 วินาที**
-5. **Wisp v3.3 ไทย (`wisp/build_wisp_head.py`) — แก้หลุดจีน 0/8 โดยไม่ต้องลง Rust:**
+1. **Qwen4 CUDA DFlash2 (`Q4_0`, 212 MiB / กิน VRAM แค่ `232 MiB`):** Strata Engine `0.1.76` (รวม commit `61c21fe` ใน build `f0ba0f79a3`) ปลดล็อก Qwen4 (`N=2048, NH=16, NKV=2`) แล้ว ต่างจาก MTP `Q8_0` ที่กิน VRAM 2.1 GB จนแคชพัง — DFlash2 `Q4_0` + `--q4_0-selector` กิน VRAM แค่ **`232 MiB`** เหลือที่ให้ Expert Cache ถึง **`1,700` slots** (`~459–500 MiB` free VRAM) ดัน CLI Code พุ่ง **+87%** (`42.8` → **`80.0`**, Live API **`95.1 tok/s`**) และดันงาน Coding Agent จริงพุ่ง **+30%** (`40` → **`52 tok/s`**, TTFT ลดจาก `4.4 s` → **`3.3 s`**)
+2. **`STRATA_RAM_KEEP_GIB=0` + `STRATA_RESIDENT_HEADROOM_GIB=1.5` (จุดเปลี่ยนสำคัญใน `0.1.76`!):** เซิร์ฟเวอร์ `0.1.76` ตั้งค่าเริ่มต้นกันแรมไว้ 7 GiB (`--ram-keep-gib 7`) ทำให้เครื่องแรม 32 GB หลุดจาก full RAM arena และความเร็วผ่าน API ตกเหลือ ~51–63 tok/s — พอตั้ง `STRATA_RAM_KEEP_GIB=0` ปุ๊บ Live OpenAI API Code พุ่งไป **`95.1 tok/s`** และรัน DSH จริงได้นิ่ง **`52 tok/s`** แม้เปิด **Chrome 3 แท็บ** ค้างไว้
+3. **`--ple-io direct` (ปลดล็อก RAM 10.7 GiB):** Qwen4-35B-A3B มีตาราง Per-Layer Embedding / Engram ขนาด **10.7 GiB** Flag `--ple-io direct` ให้อ่าน PLE จาก NVMe โดยตรง (ใช้เวลาเพียง **0.9–11 ms** ต่อรอบ) ทำให้ RAM 32 GB เหลือพอเก็บ MoE Experts 4-bit (`IQ4_XS`) ทั้ง **15.94 GiB** โดยไม่เกิด SSD thrashing
+4. **ดัน Expert Cache บน VRAM ให้สุด (`--kv q4_0 --kv-grow --expert-cache 1700 --expert-cache-per-layer`):** บีบ KV Cache เป็น `q4_0` แบบโตตามจริง ทำให้ยัด hot experts ลง RTX 4060 Ti 8 GB ได้ **`1,700` slots** คู่กับ DFlash2 `Q4_0` (ถ้าไม่เปิด DFlash2 ใช้ `1920`) โดยยังเหลือ VRAM ~450–500 MiB ไม่ล้น WDDM
+5. **`--prefill 2048`:** ดันความเร็ว Prefill 14k tokens จาก `249 tok/s` (`llama.cpp` 57.5 s) → **`1,393 tok/s` (10.2 s)** และทำให้ Agent มี Avg TTFT เพียง **`3.3s`** (Cache hit 96%)
+6. **CPU Vision (`gpu: false, threads: 12`):** รัน `strata-vision.exe` + `mmproj-BF16` บน CPU — **กิน VRAM 0 MB** ไม่ไปแย่ง DFlash2 หรือ expert cache และอ่านภาพสกรีนช็อตภาษาไทยจบใน **~12.5 วินาที**
+7. **Wisp v3.3 ไทย (`wisp/build_wisp_head.py`) — แก้หลุดจีน 0/8 ใช้งานร่วมกับ DFlash2 ได้เลย:**
    - พอร์ตสูตร **Rank-3 Ridge (`lambda=16000`) + Thai/Hanzi/Foreign token mask** จาก `centillex/Qwen4-35B-A3B-TH-GGUF` เป็น Python/NumPy ล้วนๆ
-   - แพตช์เฉพาะ `output.weight` (`Q8_0`, 540 MB) พร้อมคัดลอก `qwen4exp.*` metadata KVs ครบ 61 ตัว เพื่อ mount ผ่าน `--native-head-gguf` โดยไม่ต้องเขียนทับไฟล์ GGUF 32 GB
-   - ผลตรวจ: **0/8 หลุดอักษรจีน** ในพรอมพ์ภาษาไทย 8 หมวด, ยังแปลภาษาจีนได้เมื่อสั่งตรงๆ (`สวัสดี (你好) ขอบคุณ (谢谢)`), และ Tool Calling ผ่าน **6/6**
-6. **SearXNG + จูน WSL2 ลดแรมจาก 1.68 GB → 500 MB:**
+   - แพตช์เฉพาะ `output.weight` (`Q8_0`, 540 MB) พร้อมคัดลอก `qwen4exp.*` metadata KVs ครบ 61 ตัว เพื่อ mount ผ่าน `--native-head-gguf` คู่กับ `STRATA_DF2_HEAD=native` โดยไม่ต้องเขียนทับไฟล์ GGUF 32 GB
+   - ผลตรวจบน `0.1.76` + DFlash2: **0/8 หลุดอักษรจีน**, แปลภาษาจีนตามสั่งได้ปกติ (`สวัสดี (你好) ขอบคุณ (谢谢)`), และ Tool Calling ผ่าน **6/6** (60–84 tok/s)
+8. **SearXNG + จูน WSL2 ลดแรมจาก 1.68 GB → 500 MB:**
 
 | ขั้นตอนจูน WSL2 (สำหรับ SearXNG Web Search) | RAM `vmmemWSL` บน Windows | RAM `used` ใน Ubuntu | Windows Free RAM |
 |---|---:|---:|---:|
@@ -264,8 +299,8 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
 
 > ตัวอย่างด้านล่างใช้โฟลเดอร์หลัก `D:\AI\qwen4unc` (ปรับเป็นพาร์ทิชัน NVMe ของคุณได้ทุกที่)
 
-### ขั้นที่ 1: เตรียม Strata Engine & โมเดล
-1. ดาวน์โหลด **Strata v0.2.28** (`strata-q4-lite-...-windows-x86_64-cuda-cuda13.tar.gz` และ `strata-control-...-windows-x86_64.zip` จาก `Niko1221/Strata`) แตกไว้ที่ `D:\AI\qwen4unc\strata\`
+### ขั้นที่ 1: เตรียม Strata `0.1.76` Engine & โมเดลหลัก
+1. ดาวน์โหลด **Strata Engine `0.1.76`** (`strata-q4-lite-0.1.76-windows-x86_64-cuda-cuda13.tar.gz` และ `strata-control-0.1.76-windows-x86_64.zip` ใต้ Release `v0.2.28` บน [Niko1221/Strata](https://github.com/Niko1221/Strata)) แตกไว้ที่ `D:\AI\qwen4unc\strata\`
 2. ดาวน์โหลดไฟล์โมเดลไว้ที่ `D:\AI\qwen4unc\models\`:
    - `OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf` (~30 GB, จาก `bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF`)
    - `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` (~861 MB, สำหรับ Vision)
@@ -286,7 +321,18 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
    & $PY scripts\make_qwen4_profile.py --out D:\AI\qwen4unc\strata_iq4xs\profile_qwen4.bin
    ```
 
-### ขั้นที่ 2: สร้าง Wisp ไทย (`wisp_thai_head_q8_0.gguf`)
+### ขั้นที่ 2: แพ็ก Qwen4 DFlash2 (`qwen4_dflash2_q4.pack`, 212 MiB)
+1. ดาวน์โหลด `model.safetensors` (~790 MB) และ `config.json` จาก [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) ไว้ที่ `D:\AI\qwen4unc\dflash2\`
+2. แพ็กเป็น `Q4_0` พร้อม quantize selector (`--q4_0 --q4_0-selector` → ไฟล์ `212.3 MiB`, ใช้ VRAM แค่ **`232 MiB`**):
+   ```powershell
+   & $PY D:\AI\qwen4unc\strata\tools\dflash2_pack.py `
+       D:\AI\qwen4unc\dflash2\model.safetensors `
+       D:\AI\qwen4unc\dflash2\config.json `
+       D:\AI\qwen4unc\dflash2\qwen4_dflash2_q4.pack `
+       --q4_0 --q4_0-selector
+   ```
+
+### ขั้นที่ 3: สร้าง Wisp ไทย (`wisp_thai_head_q8_0.gguf`)
 1. ดาวน์โหลด `qwen4_thai_activations.gguf` (~9 MB) จาก `centillex/Qwen4-35B-A3B-TH-GGUF` ไว้ที่ `D:\AI\qwen4unc\wisp\`
 2. รันสคริปต์สร้างหัวโมเดลภาษาไทย (ใช้เวลา ~15–30 วินาที, ใช้แค่ Python + NumPy):
    ```powershell
@@ -296,33 +342,38 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
        --out         D:\AI\qwen4unc\strata_iq4xs\wisp_thai_head_q8_0.gguf
    ```
 
-### ขั้นที่ 3: ตั้งค่า Config & สตาร์ทเซิร์ฟเวอร์
+### ขั้นที่ 4: ตั้งค่า Config & สตาร์ทเซิร์ฟเวอร์ (PowerShell หรือดับเบิลคลิก `.cmd`)
 1. คัดลอก `configs/strata_iq4xs.example.json` ไปที่ `D:\AI\qwen4unc\strata_iq4xs.json` (แก้ path หากวางไว้ไดรฟ์อื่น)
-2. สตาร์ทเซิร์ฟเวอร์ (`http://127.0.0.1:8098/v1`):
+2. สตาร์ทเซิร์ฟเวอร์ (`http://127.0.0.1:8098/v1`) ผ่านคำสั่งหรือดับเบิลคลิกไฟล์ `.cmd` ใน `scripts\`:
    ```powershell
-   # รันครบชุด (Strata + Wisp ไทย + Vision + เปิด SearXNG ให้อัตโนมัติ)
+   # รันครบชุด (Strata 0.1.76 + DFlash2 + Wisp ไทย + Vision + เปิด SearXNG ให้อัตโนมัติ)
    powershell -File scripts\serve_strata.ps1
+   # หรือดับเบิลคลิก: scripts\Start_AI.cmd
 
    # รันแบบไม่ใช้เว็บเสิร์ช (ข้าม SearXNG และสั่ง wsl --shutdown คืนแรมทันทีถ้าเปิดค้างอยู่)
    powershell -File scripts\serve_strata.ps1 -NoSearch
+   # หรือดับเบิลคลิก: scripts\Start_AI_NoSearch.cmd
    ```
 3. ทดสอบคุณภาพทั้งหมด (Hanzi leak 0/8 + Bilingual + Vision + Tool calls 6/6):
    ```powershell
    & $PY scripts\verify_wisp_vision.py --image path\to\screenshot.png
    ```
 
-### ขั้นที่ 4 (ตัวเลือกเสริม): ตั้งค่า Local SearXNG + จูน WSL2 เหลือ ~500 MB
+### ขั้นที่ 5 (ตัวเลือกเสริม): ตั้งค่า Local SearXNG + จูน WSL2 เหลือ ~500 MB
 1. ติดตั้ง SearXNG ใน WSL Ubuntu (`/opt/searxng`, `/opt/searxng-venv`, เปิด `formats: [html, json]` ใน `/etc/searxng/settings.yml`)
 2. คัดลอกโฟลเดอร์ `searxng/` ไปไว้ที่ `D:\AI\searxng\` และสร้างรหัสลับสุ่มใน `D:\AI\searxng\token.txt` (ห้าม commit!) แล้วตั้ง User Environment Variable ชื่อ `SEARXNG_ADAPTER_KEY` ให้ตรงกัน
 3. นำ `configs/wslconfig.example` ไปวางที่ `C:\Users\<YourUser>\.wslconfig` และ `configs/wsl.conf.example` ไปวางที่ `/etc/wsl.conf` ใน Ubuntu แล้วรัน `wsl --shutdown`
 4. เพิ่ม provider `qwen4local` (`input: [text, image]`) และ `web-deepseek-api` (`http://127.0.0.1:8181`) ตามตัวอย่างใน `configs/dsh-provider.example.yml`
-5. เมื่อต้องการปิดทั้งหมดเพื่อเล่นเกม / คืน RAM & VRAM 100%:
+5. เมื่อต้องการปิดทั้งหมดเพื่อเล่นเกม / คืน RAM & VRAM 100% — ดับเบิลคลิก `scripts\Stop_AI.cmd` หรือรัน:
    ```powershell
    Get-Process strata, strata-vision -ErrorAction SilentlyContinue | Stop-Process -Force
    powershell -File searxng\stop.ps1
    ```
 
 ### ปัญหาที่พบบ่อย & วิธีแก้ (Known Pitfalls)
+- **`0.1.76` รันผ่าน API แล้วตกเหลือ ~51–63 tok/s บนแรม 32 GB:** ค่าเริ่มต้น `--ram-keep-gib 7` กันแรมไว้จน expert arena `15.94 GiB` หลุดจาก RAM — ต้องตั้ง **`STRATA_RAM_KEEP_GIB=0`** และ **`STRATA_RESIDENT_HEADROOM_GIB=1.5`** (ตั้งไว้ให้แล้วใน `configs/strata_iq4xs.example.json` และ `scripts/serve_strata.ps1`)
+- **DFlash2 ไม่ใช้หัว Wisp ไทยหรือ error:** ต้องตั้ง **`STRATA_DF2_HEAD=native`** และส่ง **`--draft-tap block-input`** คู่กับ `--native-head-gguf`
+- **`STRATA_NV8211=1` / `STRATA_UBTREE=1` ช้าลงบนการ์ด 8 GB (`sm_89`):** เทสต์แล้วได้ `77.43` / `60.12` (ช้ากว่า `79.97 tok/s`) แนะนำไม่ต้องเปิด
 - **Strata แจ้ง `native dense: duplicate tensor blk.0.ffn_down_shexp.weight`:** ต้องส่ง `--native-dense-gguf` ชี้ไปที่ `qwen4-iq4xs-trunk40.gguf` คู่กับ `--native` ด้วยเสมอ (ห้ามปล่อยให้มันไปอ่านซ้ำจาก `--ple-gguf`)
 - **Strata ปฏิเสธ `expert-profile.bin` ที่แถมมา:** ไฟล์ที่แถมมาเป็นขนาด `48×512` (Flash-Next) — ต้องใช้ `scripts/make_qwen4_profile.py` สร้าง `40×256` สำหรับ Qwen4
 - **`--native-head-gguf` แจ้ง `missing general.architecture`:** หัวไฟล์ต้องมี metadata `qwen4exp.*` ครบถ้วน (`wisp/build_wisp_head.py` คัดลอก non-tokenizer KVs ครบ 61 ตัวอัตโนมัติแล้ว)
@@ -333,7 +384,8 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **128K context + Wis
 ---
 
 ## Credits
-- **Strata Inference Engine:** [Niko1221/Strata](https://github.com/Niko1221/Strata)
+- **Strata Inference Engine (`0.1.76` + Qwen4 CUDA DFlash2):** [Niko1221/Strata](https://github.com/Niko1221/Strata)
+- **Qwen4-35B-A3B DFlash2 Draft Model:** [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)
 - **Wisp v3.3 Thai Anti-Hanzi-Leak Method & Calibration Activations:** [centillex/Qwen4-35B-A3B-TH-GGUF](https://huggingface.co/centillex/Qwen4-35B-A3B-TH-GGUF)
 - **Qwen4-35B-A3B Uncensored GGUF (`IQ4_XS`):** [bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF](https://huggingface.co/bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF) / [OpenUncensored](https://huggingface.co/OpenUncensored)
 - **SearXNG:** [searxng/searxng](https://github.com/searxng/searxng)
