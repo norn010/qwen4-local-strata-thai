@@ -81,6 +81,19 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 | **A100 (40 GB)** — `Strata` (`cuda12`) | `Balanced` Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | High | ~8 s load; requires `cuda12` build (`cuda13` build lacks `sm_80`) |
 | **A100 (40 GB)** — `vLLM W4A16 + DFlash2` *(RAM)* | W4A16 Uncensored + DFlash2 | **358**<br>*(4-stream: 965)* | **158** | **~7,000 t/s**<br>*(123k in 17 s)* | **Fastest** — worth Colab credits only for 350+ t/s or multi-stream batching |
 
+### 3) Comparison vs Atomic Engine (same PC, 2026-12-08)
+
+[Atomic Chat](https://github.com/AtomicBot-ai/Atomic-Chat) advertises 74.2 tok/s for Qwen4-35B on an RTX 4060 Ti, "up to 3× faster than llama.cpp and Strata". We ran its prebuilt engine (`strata-poly` 0.1.66-r3, Windows CUDA 13) on this PC with the same API bench (3 runs each, 512 tokens, thinking off, decode after the first token) and the same 8 Thai prompts checked for Chinese characters:
+
+| Engine / file | Code (t/s) | Prose (t/s) | Thai (t/s) | 14k TTFT | Thai Hanzi leaks |
+|---|---:|---:|---:|---:|---:|
+| **This stack:** Strata `0.1.76` + DFlash2, `IQ4_XS` + Wisp head | **90.1** | 58.5 | 52.9 | **10.3 s** | **0/8** |
+| Atomic Engine, AtomicChat Uncensored `AD-IQ3_S` (31 GB, embedded MTP) | 66.7 *(warm 68–71)* | **63.1** | **68.1** | 11.4 s | 4/8 |
+| Atomic Engine, same `IQ4_XS` (no draft: it only accepts an MTP block embedded in the GGUF) | 48.1 | 48.5 | 53.3 | 11.3 s | — |
+
+- Atomic's number is real (warm 68–71 vs its 74.2 claim), and it is faster on prose and Thai, but it uses a 3-bit file, leaked Chinese characters in half of the Thai answers, and is 26% slower on code.
+- "3× faster" compares against llama.cpp with default flags and Strata `0.1.74` on a different file without DFlash2 (see their test conditions). Tool calls and agent runs were not compared.
+
 ---
 
 ## Why This Stack Works on 8 GB VRAM + 32 GB RAM
@@ -279,6 +292,19 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 | **L4 (24 GB)** — `llama.cpp` + MTP Q4 (`-Ncm 6`) | `IQ4_XS` + Vision + 128K | 50.2 | 40.0 | ~2,200 t/s | ~2.3 units/ชม. — **เครื่องบ้านฟรี `0.1.76` + DFlash2 แซง Colab L4 ไปแล้ว (`80–95` vs `50.2` Code, `56` vs `40` Prose)!** หมายเหตุ: เทียบคนละ engine (Strata + DFlash2 กับ `llama.cpp` + MTP) ไม่ได้แปลว่า 4060 Ti แรงกว่า L4 |
 | **A100 (40 GB)** — `Strata` (`cuda12`) | `Balanced` Plain / MTP `K=2` | 118.6 / 167.2 | 110.0 / 128.7 | สูง | โหลด ~8 s (ต้องใช้ build `cuda12` เพราะ `cuda13` ไม่มี `sm_80`) |
 | **A100 (40 GB)** — `vLLM W4A16 + DFlash2` *(RAM)* | W4A16 Uncensored + DFlash2 | **358**<br>*(4-stream: 965)* | **158** | **~7,000 t/s**<br>*(123k ใน 17 s)* | **เร็วสุด** — คุ้มจ่ายเฉพาะงานที่ต้องการ 350+ t/s หรือรันหลายแชทพร้อมกัน |
+
+### 3) เทียบกับ Atomic Engine (เครื่องเดียวกัน, 2026-12-08)
+
+[Atomic Chat](https://github.com/AtomicBot-ai/Atomic-Chat) โฆษณาว่ารัน Qwen4-35B บน RTX 4060 Ti ได้ 74.2 tok/s และ "เร็วกว่า llama.cpp กับ Strata สูงสุด 3 เท่า" เราจึงลองรัน engine ที่เขาแจก (`strata-poly` 0.1.66-r3, Windows CUDA 13) บนเครื่องนี้ ด้วยชุดวัดผ่าน API เดียวกัน (รอบละ 3 ครั้ง, 512 token, ปิด thinking, นับหลัง token แรก) และ prompt ไทย 8 ข้อชุดเดียวกันเพื่อตรวจอักษรจีน:
+
+| Engine / ไฟล์ | Code (t/s) | Prose (t/s) | ไทย (t/s) | รอ token แรก 14k | หลุดอักษรจีน |
+|---|---:|---:|---:|---:|---:|
+| **สูตรนี้:** Strata `0.1.76` + DFlash2, `IQ4_XS` + หัว Wisp | **90.1** | 58.5 | 52.9 | **10.3 s** | **0/8** |
+| Atomic Engine, AtomicChat Uncensored `AD-IQ3_S` (31 GB, MTP ฝังในไฟล์) | 66.7 *(รอบอุ่น 68–71)* | **63.1** | **68.1** | 11.4 s | 4/8 |
+| Atomic Engine, ไฟล์ `IQ4_XS` เดียวกัน (ไม่มี draft: รับเฉพาะ MTP ที่ฝังในไฟล์ GGUF) | 48.1 | 48.5 | 53.3 | 11.3 s | — |
+
+- ตัวเลขของ Atomic เป็นของจริง (รอบอุ่น 68–71 เทียบกับที่โฆษณา 74.2) และเร็วกว่าในร้อยแก้วกับภาษาไทย แต่ใช้ไฟล์ 3 บิต, คำตอบไทยหลุดอักษรจีนครึ่งหนึ่ง และงานโค้ดช้ากว่า 26%
+- "เร็วกว่า 3 เท่า" เทียบกับ llama.cpp ค่าเริ่มต้น และ Strata `0.1.74` คนละไฟล์ที่ไม่ได้เปิด DFlash2 (ตามเงื่อนไขการทดสอบของเขา) ยังไม่ได้เทียบ tool call และงาน agent
 
 ---
 
