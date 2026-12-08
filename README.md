@@ -70,6 +70,8 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 - **Decode at 14k context:** `llama.cpp` ~23–25 t/s · `Strata Plain` 32.8–43.2 t/s · **`Strata 0.1.76 + DFlash2` `53.4–60.0 t/s`!**
 - **Optional `0.1.76` flags tested on RTX 4060 Ti 8 GB (`sm_89`):** `STRATA_NV8211=1` scored `77.43 t/s` and `STRATA_UBTREE=1` scored `60.12 t/s` — both slower than default `0.1.76` DFlash2 (`79.97 t/s`), so leave both **OFF**.
 - **Measured hardware ceilings:** On Windows 8 GB VRAM, `llama.cpp` `-ub >= 1024` or `--n-cpu-moe <= 36` triggers WDDM VRAM spill and halves throughput.
+- **What did NOT help (tested 2026-12-08, same API bench, 3 runs each):** moving the monitor to the Intel iGPU freed ~900 MB of VRAM, but Strata `0.1.76` still kept **1,520 expert slots** (even with `--expert-cache 3200`), so speed did not improve (code 77–87 vs 87–90 tok/s, within run-to-run noise). Removing `--expert-cache-per-layer` gave only 1,536 slots and dropped prose to **16.9 tok/s** — keep that flag.
+- **The real limit is system RAM:** after a reboot, auto-starting apps (two SQL Server Express instances + other background services, ~2 GB) shrank the RAM expert arena from **16,320 to 14,193 MiB** and cut speed by **33–40%**. Keep ~20 GB free before starting (setting unused services such as SQL Server to Manual restored full speed: code 90.1 / prose 58.5 / Thai 52.9 tok/s, 14k TTFT 10.3 s). The next real upgrade on this class of PC is RAM (e.g. 2×32 GB DDR5 instead of 4×8 GB running at 4000 MT/s).
 
 ### 2) Comparison vs Google Colab (When Paid Credits Are Worth It)
 
@@ -229,6 +231,7 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 - **`--native-head-gguf` reports `missing general.architecture`:** The head GGUF must retain `qwen4exp.*` metadata KVs (`wisp/build_wisp_head.py` copies all 61 non-tokenizer KVs verbatim).
 - **DeepSeek Harness says `model ... does not declare image input`:** Add `input: [text, image]` under your model in `cordis.patch.yml` (see `configs/dsh-provider.example.yml`) and start a new session.
 - **Unsloth `llama.cpp` CUDA 13 silently runs on CPU (13–15 tok/s):** The zip omits `cublas64_13.dll` and `cublasLt64_13.dll`; extract them from the `nvidia-cublas` 13.10 wheel beside `llama-server.exe`.
+- **Speed suddenly drops 30–40% after a reboot:** check free RAM before starting (`Get-CimInstance Win32_OperatingSystem`). Auto-start services can steal ~2 GB from the expert arena; set unused ones (e.g. SQL Server Express) to Manual and close heavy apps.
 - **Running heavy workloads in WSL2 (e.g., Ghidra / Docker):** Temporarily raise `memory=` in `.wslconfig`, since `wslconfig.example` caps WSL2 at `1GB`.
 
 ---
@@ -266,6 +269,8 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 - **Decode ที่บริบท 14k:** `llama.cpp` ~23–25 t/s · `Strata Plain` 32.8–43.2 t/s · **`Strata 0.1.76 + DFlash2` `53.4–60.0 t/s`!**
 - **ผลเทสต์ Flag เสริมของ `0.1.76` บน RTX 4060 Ti 8 GB (`sm_89`):** `STRATA_NV8211=1` ได้ `77.43 t/s` และ `STRATA_UBTREE=1` ได้ `60.12 t/s` — ช้ากว่าค่าปกติ (`79.97 t/s`) ทั้งคู่ จึงแนะนำให้ **ปิดไว้**
 - **ข้อจำกัดที่พบ:** `llama.cpp` บน Windows 8 GB VRAM ถ้าตั้ง `-ub >= 1024` หรือ `--n-cpu-moe <= 36` จะเกิด WDDM spill ความเร็วตกครึ่ง
+- **สิ่งที่ลองแล้วไม่ช่วย (ทดสอบ 2026-12-08 ด้วยชุดวัดผ่าน API เดียวกัน รอบละ 3 ครั้ง):** ย้ายสายจอไปใช้ iGPU ของ Intel ทำให้ VRAM ว่างขึ้น ~900 MB แต่ Strata `0.1.76` ยังใช้ expert cache **1,520 ช่อง** เท่าเดิม (แม้สั่ง `--expert-cache 3200`) ความเร็วจึงไม่เพิ่ม (โค้ด 77–87 เทียบ 87–90 tok/s อยู่ในช่วงแกว่งปกติ) ส่วนการเอา `--expert-cache-per-layer` ออกได้แค่ 1,536 ช่อง และร้อยแก้วตกเหลือ **16.9 tok/s** — ต้องเปิดแฟล็กนี้ไว้
+- **ข้อจำกัดจริงคือ RAM ของเครื่อง:** หลังรีบูต โปรแกรมที่เปิดเองตอนบูต (SQL Server Express 2 ตัว + service อื่น ~2 GB) ทำให้ expert ใน RAM หดจาก **16,320 เหลือ 14,193 MiB** และความเร็วตก **33–40%** ควรให้ RAM ว่าง ~20 GB ก่อนเปิดโมเดล (ตั้ง service ที่ไม่ใช้ เช่น SQL Server เป็น Manual แล้วกลับมาเต็มความเร็ว: โค้ด 90.1 / ร้อยแก้ว 58.5 / ไทย 52.9 tok/s, รอ token แรกที่ 14k 10.3 วิ) การอัปเกรดที่คุ้มที่สุดต่อจากนี้คือ RAM (เช่น 2×32 GB DDR5 แทน 4×8 GB ที่รันได้แค่ 4000 MT/s)
 
 ### 2) เทียบกับ Google Colab (ตัดสินใจว่าเมื่อไหร่ควรใช้เครดิต)
 
@@ -386,6 +391,7 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 - **`--native-head-gguf` แจ้ง `missing general.architecture`:** หัวไฟล์ต้องมี metadata `qwen4exp.*` ครบถ้วน (`wisp/build_wisp_head.py` คัดลอก non-tokenizer KVs ครบ 61 ตัวอัตโนมัติแล้ว)
 - **DeepSeek Harness แจ้ง `model ... does not declare image input`:** เพิ่ม `input: [text, image]` ใต้โมเดลใน `cordis.patch.yml` (ตาม `configs/dsh-provider.example.yml`) แล้วเปิด Session ใหม่
 - **`llama.cpp` วิ่งบน CPU เฉยๆ (13–15 tok/s):** ไฟล์ zip ของ Unsloth CUDA 13 ไม่มี `cublas64_13.dll` และ `cublasLt64_13.dll` ต้องแตกจาก wheel `nvidia-cublas` 13.10 มาวางข้าง `llama-server.exe`
+- **ความเร็วตกลง 30–40% หลังรีบูต:** เช็ก RAM ว่างก่อนเปิดโมเดล (`Get-CimInstance Win32_OperatingSystem`) โปรแกรม/service ที่เปิดเองตอนบูตอาจแย่ง RAM ไป ~2 GB ตั้ง service ที่ไม่ใช้ (เช่น SQL Server Express) เป็น Manual และปิดแอปหนัก ๆ ก่อน
 - **รันงานหนักอื่นใน WSL2 (เช่น Ghidra / Docker):** อย่าลืมเพิ่ม `memory=` ใน `.wslconfig` ชั่วคราวก่อนรัน เพราะไฟล์ตัวอย่างล็อกไว้ที่ `1GB`
 
 ---
