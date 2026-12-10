@@ -2,12 +2,8 @@
   "arch": "qwen4exp_q4_lite",
   "exe": "D:\\AI\\qwen4unc\\strata\\strata.exe",
   "cwd": "D:\\AI\\qwen4unc\\strata",
-  "model_name": "qwen4-35b-uncensored-strata",
-  "aliases": [
-    "qwen4-35b-uncensored-local",
-    "qwen4-35b-strata",
-    "qwen4-35b-iq4xs"
-  ],
+  "model_name": "qwen4-35b-iq4xs",
+  "aliases": [],
   "tokenizer": "D:\\AI\\qwen4unc\\strata_iq4xs\\pack\\tokenizer",
   "mtp": false,
   "drafting": "dflash2",

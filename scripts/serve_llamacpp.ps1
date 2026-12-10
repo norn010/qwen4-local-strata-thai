@@ -47,7 +47,7 @@ if ($NoSearch) {
 
 $a = @(
     '-m', (Join-Path $BaseDir "models\$Model"),
-    '--alias', 'qwen4-35b-uncensored-local',
+    '--alias', 'qwen4-35b-iq4xs',
     '-ngl', '99',
     '--n-cpu-moe', "$Ncm",
     '-t', "$Threads",

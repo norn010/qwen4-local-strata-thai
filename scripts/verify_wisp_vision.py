@@ -1,7 +1,7 @@
 """Verify Strata GGUF IQ4_XS + Wisp Thai + Vision + 6/6 Tool Calls on http://127.0.0.1:8098.
 
 Usage:
-    python scripts/verify_wisp_vision.py [--url http://127.0.0.1:8098] [--model qwen4-35b-uncensored-strata] [--image path/to/test.png]
+    python scripts/verify_wisp_vision.py [--url http://127.0.0.1:8098] [--model qwen4-35b-iq4xs] [--image path/to/test.png]
 """
 import argparse
 import base64
@@ -77,7 +77,7 @@ TOOL_TASKS = [
 def main() -> None:
     ap = argparse.ArgumentParser(description="Verify local Strata server (Wisp Thai, Vision, Tool Calling)")
     ap.add_argument("--url", default="http://127.0.0.1:8098")
-    ap.add_argument("--model", default="qwen4-35b-uncensored-strata")
+    ap.add_argument("--model", default="qwen4-35b-iq4xs")
     ap.add_argument("--image", default="", help="Optional path to a PNG/JPG image for the Vision test")
     args = ap.parse_args()
 
