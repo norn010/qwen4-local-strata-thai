@@ -22,7 +22,7 @@ Only the **engine binaries** from `0.1.77` (`strata.exe`, `strata-vision.exe`, `
 | engine `0.1.77` | **100.8** | **64.8** | **61.6** | 10.0 s |
 
 Single run per engine, about 5% noise, so read it as a small gain. Re-checked on `0.1.77`: Hanzi `0/8`, tools `6/6`, tasks `5/6` (same as before), Vision OK.
-**Do not upgrade the wrapper to `0.1.77` / app `0.2.29` with this setup:** it silently drops `--draft dflash2` for a custom DFlash2 pack (`drafting: off`, only ~16 tok/s; `"drafting": "manual"` did not help).
+**Correction (same day):** I first thought the `0.1.77` wrapper / app `0.2.29` dropped `--draft dflash2` for a custom DFlash2 pack. The real cause is the `"mtp": false` key in my config: the `0.1.77` wrapper strips the draft flags when it is set, while its log still says "DFlash2 alone" (upstream issue Niko1221/Strata#8954). With `"mtp": false` removed, the `0.1.77` wrapper starts the engine with all DFlash2 flags, and an alternating A/B against the `0.1.76` wrapper (same engine, same config, 2 runs each) was equal within noise (code about 99 vs 104 tok/s, prose about 61 vs 60-62). The mixed install below still works and is what I run; the full `0.1.77` wrapper is fine too if you delete that key.
 
 ### `STRATA_ROUTE_TAIL_SKIP=6` (opt-in, lossy; now the main config)
 
@@ -200,7 +200,7 @@ With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (bu
 
 ### Step 1: Prepare Strata Engine (`0.1.77` binaries + `0.1.76` wrapper) & Base Model
 1. From [Niko1221/Strata](https://github.com/Niko1221/Strata) download and extract **in this order** into `D:\AI\qwen4unc\strata\`:
-   1. `strata-control-0.1.76-windows-x86_64.zip` (release `v0.2.28`): the Python wrapper (`serve/`, `strata_control/`). Keep it at `0.1.76`: the `0.1.77` wrapper drops `--draft dflash2` for a custom DFlash2 pack.
+   1. `strata-control-0.1.76-windows-x86_64.zip` (release `v0.2.28`): the Python wrapper (`serve/`, `strata_control/`). Kept at `0.1.76` here. The `0.1.77` wrapper also works if you delete `"mtp": false` from the run config (with that key it silently drops `--draft dflash2`, see the correction above).
    2. `strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz` (release `v0.2.29`): extract over it so `strata.exe`, `strata-vision.exe`, `strata-q4-lite.exe` and the DLLs become `0.1.77` (about +6-12% decode, see the 2026-12-10 update). `strata.exe --version` should print `0.1.77`.
 2. Download model files into `D:\AI\qwen4unc\models\`:
    - `OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf` (~30 GB, from `bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF`)
@@ -305,7 +305,7 @@ With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (bu
 | engine `0.1.77` | **100.8** | **64.8** | **61.6** | 10.0 s |
 
 วัดรอบเดียวต่อ engine คลาดเคลื่อนราว 5% จึงถือว่าเร็วขึ้นเล็กน้อย ตรวจซ้ำบน `0.1.77`: หลุดจีน `0/8`, Tool `6/6`, งานโจทย์ `5/6` (เท่าเดิม), Vision ใช้ได้
-**อย่าอัปเกรด wrapper เป็น `0.1.77` / แอป `0.2.29` กับชุดนี้:** มันตัด `--draft dflash2` ของ DFlash2 pack ที่แพ็กเองทิ้งเงียบ ๆ (`drafting: off` เหลือ ~16 tok/s และ `"drafting": "manual"` ก็ไม่ช่วย)
+**แก้ไขข้อมูล (วันเดียวกัน):** ตอนแรกผมคิดว่า wrapper `0.1.77` / แอป `0.2.29` ตัด `--draft dflash2` ของ DFlash2 pack ที่แพ็กเอง สาเหตุจริงคือคีย์ `"mtp": false` ใน config ของผม: wrapper `0.1.77` จะลบ flag draft ทิ้งเมื่อเจอคีย์นี้ ทั้งที่ log ยังบอกว่า "DFlash2 alone" (issue ต้นทาง Niko1221/Strata#8954) เมื่อลบ `"mtp": false` ออก wrapper `0.1.77` ส่ง flag DFlash2 ครบ และเทียบสลับกับ wrapper `0.1.76` (engine และ config เดียวกัน รอบละ 2 ครั้ง) ได้ผลเท่ากันภายในค่าคลาดเคลื่อน (Code ราว 99 เทียบ 104 tok/s, Prose ราว 61 เทียบ 60-62) การติดตั้งแบบผสมด้านล่างยังใช้ได้และเป็นแบบที่ผมใช้ ส่วน wrapper `0.1.77` เต็มรูปแบบก็ใช้ได้ถ้าลบคีย์นั้นออก
 
 ### `STRATA_ROUTE_TAIL_SKIP=6` (ต้องเปิดเอง, มีการสูญเสีย, ตอนนี้เป็นค่าหลัก)
 
@@ -412,7 +412,7 @@ With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (bu
 
 ### ขั้นที่ 1: เตรียม Strata Engine (ไฟล์ `0.1.77` + wrapper `0.1.76`) & โมเดลหลัก
 1. จาก [Niko1221/Strata](https://github.com/Niko1221/Strata) ดาวน์โหลดแล้วแตก **ตามลำดับนี้** ไว้ที่ `D:\AI\qwen4unc\strata\`:
-   1. `strata-control-0.1.76-windows-x86_64.zip` (Release `v0.2.28`): Python wrapper (`serve/`, `strata_control/`) ให้คงไว้ที่ `0.1.76` เพราะ wrapper `0.1.77` ตัด `--draft dflash2` ของ DFlash2 pack ที่แพ็กเองทิ้ง
+   1. `strata-control-0.1.76-windows-x86_64.zip` (Release `v0.2.28`): Python wrapper (`serve/`, `strata_control/`) ในที่นี้คงไว้ที่ `0.1.76` ส่วน wrapper `0.1.77` ก็ใช้ได้ ถ้าลบ `"mtp": false` ออกจาก run config (ถ้ามีคีย์นี้ มันจะตัด `--draft dflash2` ทิ้งเงียบ ๆ ดูหัวข้อแก้ไขข้อมูลด้านบน)
    2. `strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz` (Release `v0.2.29`): แตกทับ เพื่อให้ `strata.exe`, `strata-vision.exe`, `strata-q4-lite.exe` และ DLL เป็น `0.1.77` (เร็วขึ้นราว 6-12% ดูหัวข้ออัปเดต 2026-12-10) เช็กด้วย `strata.exe --version` ต้องขึ้น `0.1.77`
 2. ดาวน์โหลดไฟล์โมเดลไว้ที่ `D:\AI\qwen4unc\models\`:
    - `OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf` (~30 GB, จาก `bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF`)
