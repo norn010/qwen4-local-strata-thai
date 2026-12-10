@@ -12,6 +12,18 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 <a id="proof"></a>
 ## Real-World Proof (DFlash2 52 tok/s Agent vs 0.1.74 40 tok/s Baseline vs Raw CLI)
 
+### Update 2026-12-10: engine `0.1.77` (mixed install)
+
+Only the **engine binaries** from `0.1.77` (`strata.exe`, `strata-vision.exe`, `strata-q4-lite.exe` + DLLs, release `v0.2.29`) are used; the Python wrapper (`serve/`, `strata_control/`) stays at `0.1.76`.
+
+| Same session, other apps closed (`bench_strata_api.py`, 3 runs each) | Code | Prose | Thai | 14k TTFT |
+|---|---:|---:|---:|---:|
+| engine `0.1.76` | 90.3 | 60.6 | 58.3 | 10.0 s |
+| engine `0.1.77` | **100.8** | **64.8** | **61.6** | 10.0 s |
+
+Single run per engine, about 5% noise, so read it as a small gain. Re-checked on `0.1.77`: Hanzi `0/8`, tools `6/6`, tasks `5/6` (same as before), Vision OK.
+**Do not upgrade the wrapper to `0.1.77` / app `0.2.29` with this setup:** it silently drops `--draft dflash2` for a custom DFlash2 pack (`drafting: off`, only ~16 tok/s; `"drafting": "manual"` did not help).
+
 ### 1) Latest: Strata `0.1.76` + Qwen4 DFlash2 (`52 tok/s` · `3.3 s` TTFT · Superpowers + `ui-ux-pro-max` + Chrome 3 Tabs)
 
 - **Real-world load:** DeepSeek Harness running **both `superpowers` and `ui-ux-pro-max` skills** simultaneously while **Chrome (3 tabs)** remained open on the 32 GB Windows desktop.
@@ -255,6 +267,18 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 > ⬆️ [กลับไปด้านบน (English Version)](#english) · [ดูภาพหลักฐานทั้งหมด (Screenshots)](#proof)
 
 รัน **Qwen4-35B-A3B Uncensored (4-bit `IQ4_XS` เต็ม)** พร้อม **Qwen4 CUDA DFlash2 (`Q4_0` กิน VRAM แค่ 232 MiB) + 128K Context + แก้หลุดภาษาจีน (Wisp v3.3 ไทย) + อ่านรูป (CPU Vision กิน VRAM 0 MB) + ค้นเว็บฟรี (SearXNG)** บนคอมบ้านสเปก **RTX 4060 Ti 8 GB + RAM 32 GB + NVMe SSD** ได้ที่ **`80.0 tok/s` บน CLI Code (`95.1 tok/s` ผ่าน Live API)**, **`56.4 tok/s` บน Prose (`53.3 tok/s` ไทย API)**, **`1,393 tok/s` 14k Prefill (10.2 วินาที — เร็วกว่า `llama.cpp` 3.5–5.6× ซึ่งวัดได้ 249–393 tok/s ตามแฟล็ก)** และ **`52 tok/s` ในงาน Coding Agent จริง** โดยเสียค่าใช้จ่าย **0 บาท**
+
+### อัปเดต 2026-12-10: engine `0.1.77` (ติดตั้งแบบผสม)
+
+ใช้เฉพาะ **ไฟล์ engine** จาก `0.1.77` (`strata.exe`, `strata-vision.exe`, `strata-q4-lite.exe` + DLL จาก Release `v0.2.29`) ส่วน Python wrapper (`serve/`, `strata_control/`) ยังเป็น `0.1.76`
+
+| เซสชันเดียวกัน ปิดโปรแกรมอื่นแล้ว (`bench_strata_api.py` รอบละ 3 ครั้ง) | Code | Prose | ไทย | TTFT 14k |
+|---|---:|---:|---:|---:|
+| engine `0.1.76` | 90.3 | 60.6 | 58.3 | 10.0 s |
+| engine `0.1.77` | **100.8** | **64.8** | **61.6** | 10.0 s |
+
+วัดรอบเดียวต่อ engine คลาดเคลื่อนราว 5% จึงถือว่าเร็วขึ้นเล็กน้อย ตรวจซ้ำบน `0.1.77`: หลุดจีน `0/8`, Tool `6/6`, งานโจทย์ `5/6` (เท่าเดิม), Vision ใช้ได้
+**อย่าอัปเกรด wrapper เป็น `0.1.77` / แอป `0.2.29` กับชุดนี้:** มันตัด `--draft dflash2` ของ DFlash2 pack ที่แพ็กเองทิ้งเงียบ ๆ (`drafting: off` เหลือ ~16 tok/s และ `"drafting": "manual"` ก็ไม่ช่วย)
 
 > **อัปเดตล่าสุด (Strata Engine `0.1.76` + Qwen4 DFlash2 `Q4_0`):** ทดสอบงานจริงใน **DeepSeek Harness** แบบโหลดทั้ง **`superpowers` + `ui-ux-pro-max` พร้อมกัน และเปิด Chrome ค้างไว้ 3 แท็บ** บนแรม 32 GB — สร้างเว็บ `Pokémon Explorer` + แคปเทสต์โหมดมืดกับ Modal Charizard เองครบจบใน **2 turns · 44 steps (`12m22s` LLM · `3m31s` Tool · 2.1M tokens · Cache hit 96% · Context 47%)** วิ่งนิ่งที่ **`52 tok/s`**, Avg TTFT **`3.3s`** (**เร็วขึ้น +30%** จาก Strata `0.1.74` เดิม `40 tok/s / 4.4s` และ **เร็วกว่า Unsloth `llama.cpp` + MTP Q4 (`12–16 tok/s`) ถึง 3.2×–4.3×!**)
 
