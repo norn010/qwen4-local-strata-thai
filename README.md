@@ -173,8 +173,10 @@ Single run per engine, about 5% noise, so read it as a small gain. Re-checked on
 
 > Examples below use `D:\AI\qwen4unc` (adjust to any NVMe SSD path).
 
-### Step 1: Prepare Strata `0.1.76` Engine & Base Model
-1. Download **Strata Engine `0.1.76`** (`strata-q4-lite-0.1.76-windows-x86_64-cuda-cuda13.tar.gz` and `strata-control-0.1.76-windows-x86_64.zip` from release `v0.2.28` on [Niko1221/Strata](https://github.com/Niko1221/Strata)) and extract to `D:\AI\qwen4unc\strata\`.
+### Step 1: Prepare Strata Engine (`0.1.77` binaries + `0.1.76` wrapper) & Base Model
+1. From [Niko1221/Strata](https://github.com/Niko1221/Strata) download and extract **in this order** into `D:\AI\qwen4unc\strata\`:
+   1. `strata-control-0.1.76-windows-x86_64.zip` (release `v0.2.28`): the Python wrapper (`serve/`, `strata_control/`). Keep it at `0.1.76`: the `0.1.77` wrapper drops `--draft dflash2` for a custom DFlash2 pack.
+   2. `strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz` (release `v0.2.29`): extract over it so `strata.exe`, `strata-vision.exe`, `strata-q4-lite.exe` and the DLLs become `0.1.77` (about +6-12% decode, see the 2026-12-10 update). `strata.exe --version` should print `0.1.77`.
 2. Download model files into `D:\AI\qwen4unc\models\`:
    - `OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf` (~30 GB, from `bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF`)
    - `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` (~861 MB, for Vision — from [OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF), **not** from the bartowski repo, whose mmproj has a different file name)
@@ -358,8 +360,10 @@ Single run per engine, about 5% noise, so read it as a small gain. Re-checked on
 
 > ตัวอย่างด้านล่างใช้โฟลเดอร์หลัก `D:\AI\qwen4unc` (ปรับเป็นพาร์ทิชัน NVMe ของคุณได้ทุกที่)
 
-### ขั้นที่ 1: เตรียม Strata `0.1.76` Engine & โมเดลหลัก
-1. ดาวน์โหลด **Strata Engine `0.1.76`** (`strata-q4-lite-0.1.76-windows-x86_64-cuda-cuda13.tar.gz` และ `strata-control-0.1.76-windows-x86_64.zip` ใต้ Release `v0.2.28` บน [Niko1221/Strata](https://github.com/Niko1221/Strata)) แตกไว้ที่ `D:\AI\qwen4unc\strata\`
+### ขั้นที่ 1: เตรียม Strata Engine (ไฟล์ `0.1.77` + wrapper `0.1.76`) & โมเดลหลัก
+1. จาก [Niko1221/Strata](https://github.com/Niko1221/Strata) ดาวน์โหลดแล้วแตก **ตามลำดับนี้** ไว้ที่ `D:\AI\qwen4unc\strata\`:
+   1. `strata-control-0.1.76-windows-x86_64.zip` (Release `v0.2.28`): Python wrapper (`serve/`, `strata_control/`) ให้คงไว้ที่ `0.1.76` เพราะ wrapper `0.1.77` ตัด `--draft dflash2` ของ DFlash2 pack ที่แพ็กเองทิ้ง
+   2. `strata-q4-lite-0.1.77-windows-x86_64-cuda-cuda13.tar.gz` (Release `v0.2.29`): แตกทับ เพื่อให้ `strata.exe`, `strata-vision.exe`, `strata-q4-lite.exe` และ DLL เป็น `0.1.77` (เร็วขึ้นราว 6-12% ดูหัวข้ออัปเดต 2026-12-10) เช็กด้วย `strata.exe --version` ต้องขึ้น `0.1.77`
 2. ดาวน์โหลดไฟล์โมเดลไว้ที่ `D:\AI\qwen4unc\models\`:
    - `OpenUncensored_Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf` (~30 GB, จาก `bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF`)
    - `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` (~861 MB, สำหรับ Vision — โหลดจาก [OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF) **ไม่ใช่** repo ของ bartowski ที่ชื่อไฟล์ mmproj ต่างกัน)
