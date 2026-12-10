@@ -19,7 +19,8 @@
   "env": {
     "STRATA_DF2_HEAD": "native",
     "STRATA_RAM_KEEP_GIB": "0",
-    "STRATA_RESIDENT_HEADROOM_GIB": "1.5"
+    "STRATA_RESIDENT_HEADROOM_GIB": "1.5",
+    "STRATA_ROUTE_TAIL_SKIP": "6"
   },
   "vision": {
     "exe": "D:\\AI\\qwen4unc\\strata\\strata-vision.exe",

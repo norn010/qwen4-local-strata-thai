@@ -52,6 +52,7 @@ $env:PYTHONPATH = $strataDir
 $env:STRATA_DF2_HEAD = 'native'
 $env:STRATA_RAM_KEEP_GIB = '0'
 $env:STRATA_RESIDENT_HEADROOM_GIB = '1.5'
+$env:STRATA_ROUTE_TAIL_SKIP = '6'   # opt-in, lossy: skip cache-missed low-rank experts (+11-15% decode); remove to turn off
 
 Set-Location $strataDir
 & $pyExe -m serve.server --engine strata --config $Config --host 127.0.0.1 --port $Port --no-api-key

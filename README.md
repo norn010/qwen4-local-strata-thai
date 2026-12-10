@@ -24,6 +24,17 @@ Only the **engine binaries** from `0.1.77` (`strata.exe`, `strata-vision.exe`, `
 Single run per engine, about 5% noise, so read it as a small gain. Re-checked on `0.1.77`: Hanzi `0/8`, tools `6/6`, tasks `5/6` (same as before), Vision OK.
 **Do not upgrade the wrapper to `0.1.77` / app `0.2.29` with this setup:** it silently drops `--draft dflash2` for a custom DFlash2 pack (`drafting: off`, only ~16 tok/s; `"drafting": "manual"` did not help).
 
+### `STRATA_ROUTE_TAIL_SKIP=6` (opt-in, lossy; now the main config)
+
+Found in a r/LowEndLocalAI post as `=0`, which is **OFF** (the engine says so itself). Any `N > 0` skips an expert that missed the cache when every token of a verify window routes it at rank `N` or lower, so answers can differ slightly. Not bit-exact.
+
+| Same session, engine `0.1.77` (`bench_strata_api.py`, 3 runs each) | Code | Prose | Thai | 14k TTFT |
+|---|---:|---:|---:|---:|
+| baseline | 97.4 | 64.0 | 58.6 | 9.4 s |
+| `STRATA_ROUTE_TAIL_SKIP=6` | **112.1** | **71.1** | **65.3** | 10.0 s |
+
+With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (build a Pokémon Explorer web app, 1 turn / 29 steps, 1.3M tokens, cache hit 96%): **75 tok/s**, TTFT 3.8 s, `npm run build` passed (the earlier 52 tok/s run was a different, 44-step task, so the two are not a controlled comparison). Only the short audit and one 29-step agent run were checked, not a 100+ step run. To turn it off, delete the env line from the config.
+
 ### 1) Latest: Strata `0.1.76` + Qwen4 DFlash2 (`52 tok/s` · `3.3 s` TTFT · Superpowers + `ui-ux-pro-max` + Chrome 3 Tabs)
 
 - **Real-world load:** DeepSeek Harness running **both `superpowers` and `ui-ux-pro-max` skills** simultaneously while **Chrome (3 tabs)** remained open on the 32 GB Windows desktop.
@@ -281,6 +292,17 @@ Single run per engine, about 5% noise, so read it as a small gain. Re-checked on
 
 วัดรอบเดียวต่อ engine คลาดเคลื่อนราว 5% จึงถือว่าเร็วขึ้นเล็กน้อย ตรวจซ้ำบน `0.1.77`: หลุดจีน `0/8`, Tool `6/6`, งานโจทย์ `5/6` (เท่าเดิม), Vision ใช้ได้
 **อย่าอัปเกรด wrapper เป็น `0.1.77` / แอป `0.2.29` กับชุดนี้:** มันตัด `--draft dflash2` ของ DFlash2 pack ที่แพ็กเองทิ้งเงียบ ๆ (`drafting: off` เหลือ ~16 tok/s และ `"drafting": "manual"` ก็ไม่ช่วย)
+
+### `STRATA_ROUTE_TAIL_SKIP=6` (ต้องเปิดเอง, มีการสูญเสีย, ตอนนี้เป็นค่าหลัก)
+
+เจอในโพสต์ r/LowEndLocalAI เป็น `=0` ซึ่งแปลว่า **ปิด** (engine บอกเอง) ค่า `N > 0` จะข้าม expert ที่พลาดแคช เมื่อทุก token ใน verify window เลือกมันที่อันดับ `N` หรือต่ำกว่า คำตอบจึงอาจต่างไปเล็กน้อย ไม่ bit-exact
+
+| เซสชันเดียวกัน engine `0.1.77` (`bench_strata_api.py` รอบละ 3 ครั้ง) | Code | Prose | ไทย | TTFT 14k |
+|---|---:|---:|---:|---:|
+| ปกติ | 97.4 | 64.0 | 58.6 | 9.4 s |
+| `STRATA_ROUTE_TAIL_SKIP=6` | **112.1** | **71.1** | **65.3** | 10.0 s |
+
+เมื่อเปิด: หลุดจีน `0/8`, Tool `6/6`, งานโจทย์ `6/6` ทดสอบจริงด้วย DeepSeek Harness (สร้างเว็บ Pokémon Explorer, 1 turn / 29 steps, 1.3M token, cache hit 96%): **75 tok/s**, TTFT 3.8 s, `npm run build` ผ่าน (รอบ 52 tok/s ก่อนหน้าเป็นงานอื่น 44 steps จึงไม่ใช่การเทียบแบบควบคุมตัวแปร) ตรวจแค่ชุดสั้นกับงาน agent 29 steps หนึ่งรอบ ยังไม่ได้ทดสอบงานยาว 100+ steps ถ้าจะปิด ให้ลบบรรทัด env ออกจาก config
 
 > **อัปเดตล่าสุด (Strata Engine `0.1.76` + Qwen4 DFlash2 `Q4_0`):** ทดสอบงานจริงใน **DeepSeek Harness** แบบโหลดทั้ง **`superpowers` + `ui-ux-pro-max` พร้อมกัน และเปิด Chrome ค้างไว้ 3 แท็บ** บนแรม 32 GB — สร้างเว็บ `Pokémon Explorer` + แคปเทสต์โหมดมืดกับ Modal Charizard เองครบจบใน **2 turns · 44 steps (`12m22s` LLM · `3m31s` Tool · 2.1M tokens · Cache hit 96% · Context 47%)** วิ่งนิ่งที่ **`52 tok/s`**, Avg TTFT **`3.3s`** (**เร็วขึ้น +30%** จาก Strata `0.1.74` เดิม `40 tok/s / 4.4s` และ **เร็วกว่า Unsloth `llama.cpp` + MTP Q4 (`12–16 tok/s`) ถึง 3.2×–4.3×!**)
 
