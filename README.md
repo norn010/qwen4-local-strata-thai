@@ -35,6 +35,20 @@ Found in a r/LowEndLocalAI post as `=0`, which is **OFF** (the engine says so it
 
 With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (build a Pokémon Explorer web app, 1 turn / 29 steps, 1.3M tokens, cache hit 96%): **75 tok/s**, TTFT 3.8 s, `npm run build` passed (the earlier 52 tok/s run was a different, 44-step task, so the two are not a controlled comparison). Only the short audit and one 29-step agent run were checked, not a 100+ step run. To turn it off, delete the env line from the config.
 
+### Tried and not adopted (2026-12-10, engine `0.1.77`, same session, 3 runs each)
+
+| Setup | Code | Prose | Thai | Tool calls |
+|---|---:|---:|---:|---:|
+| **IQ4_XS + DFlash2 + skip 6 (main)** | 112.1 | 71.1 | 65.3 | **6/6 stable** |
+| IQ4_XS + updated MTP head, no skip | 79.3 | 58.5 | 65.9 | n/a |
+| GSQ-RCO IQ3_XXS (ISTA original) + DFlash2 + skip 6 | **113.9** | **78.2** | **73.9** | 5/6, 4/6 |
+| same, built-in MTP (`blk.40`) + skip 6 | 89.6 | 76.8 | 74.9 | 6/6, 5/6 |
+| GSQ-RCO IQ3_XXS (alesha uncensored) + DFlash2 + skip 6 | 100.8 | 75.9 | 73.0 | 4/6 to 6/6 |
+
+- **MTP on IQ4_XS** works but costs ~0.9 GB VRAM (DFlash2 pack ~0.23 GB), so the expert cache drops from 1,520 to 1,080 slots and code/prose lose 20-30%.
+- **GSQ IQ3_XXS** is faster on prose/Thai in the benchmark, but sometimes answers "I can't access files" instead of calling the tool. The original (non-uncensored) build does the same, so it is not the uncensoring. In a real DeepSeek Harness run (same Pokémon Explorer task) it was slower: **60 tok/s, 11m52s** vs **75 tok/s, ~9m** for the main config.
+- KV cache offload to RAM was not tried (KV is already `q4_0` on the GPU and small).
+
 ### 1) Latest: Strata `0.1.76` + Qwen4 DFlash2 (`52 tok/s` · `3.3 s` TTFT · Superpowers + `ui-ux-pro-max` + Chrome 3 Tabs)
 
 - **Real-world load:** DeepSeek Harness running **both `superpowers` and `ui-ux-pro-max` skills** simultaneously while **Chrome (3 tabs)** remained open on the 32 GB Windows desktop.
@@ -303,6 +317,20 @@ With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (bu
 | `STRATA_ROUTE_TAIL_SKIP=6` | **112.1** | **71.1** | **65.3** | 10.0 s |
 
 เมื่อเปิด: หลุดจีน `0/8`, Tool `6/6`, งานโจทย์ `6/6` ทดสอบจริงด้วย DeepSeek Harness (สร้างเว็บ Pokémon Explorer, 1 turn / 29 steps, 1.3M token, cache hit 96%): **75 tok/s**, TTFT 3.8 s, `npm run build` ผ่าน (รอบ 52 tok/s ก่อนหน้าเป็นงานอื่น 44 steps จึงไม่ใช่การเทียบแบบควบคุมตัวแปร) ตรวจแค่ชุดสั้นกับงาน agent 29 steps หนึ่งรอบ ยังไม่ได้ทดสอบงานยาว 100+ steps ถ้าจะปิด ให้ลบบรรทัด env ออกจาก config
+
+### ลองแล้วไม่ใช้ (2026-12-10, engine `0.1.77`, เซสชันเดียวกัน รอบละ 3 ครั้ง)
+
+| ชุดที่ทดสอบ | Code | Prose | ไทย | Tool call |
+|---|---:|---:|---:|---:|
+| **IQ4_XS + DFlash2 + skip 6 (ค่าหลัก)** | 112.1 | 71.1 | 65.3 | **6/6 นิ่ง** |
+| IQ4_XS + MTP ตัวใหม่ ไม่เปิด skip | 79.3 | 58.5 | 65.9 | - |
+| GSQ-RCO IQ3_XXS (ISTA ต้นฉบับ) + DFlash2 + skip 6 | **113.9** | **78.2** | **73.9** | 5/6, 4/6 |
+| ตัวเดียวกัน MTP ในตัว (`blk.40`) + skip 6 | 89.6 | 76.8 | 74.9 | 6/6, 5/6 |
+| GSQ-RCO IQ3_XXS (alesha uncensored) + DFlash2 + skip 6 | 100.8 | 75.9 | 73.0 | 4/6 ถึง 6/6 |
+
+- **MTP บน IQ4_XS** ใช้ได้ แต่กิน VRAM ~0.9 GB (DFlash2 pack ~0.23 GB) expert cache เลยเหลือ 1,080 ช่อง (จาก 1,520) Code/Prose ช้าลง 20-30%
+- **GSQ IQ3_XXS** เร็วกว่าใน benchmark ด้าน prose/ไทย แต่บางรอบตอบว่า "เข้าถึงไฟล์ไม่ได้" แทนการเรียก tool ตัวต้นฉบับที่ไม่ใช่ uncensored ก็เป็นเหมือนกัน แปลว่าไม่ใช่เพราะ uncensor และในงานจริงของ DeepSeek Harness (งาน Pokémon Explorer เดียวกัน) ช้ากว่า: **60 tok/s, 11m52s** เทียบ **75 tok/s, ~9 นาที** ของค่าหลัก
+- ไม่ได้ลองย้าย KV cache ไป RAM (KV เป็น `q4_0` บน GPU และเล็กอยู่แล้ว)
 
 > **อัปเดตล่าสุด (Strata Engine `0.1.76` + Qwen4 DFlash2 `Q4_0`):** ทดสอบงานจริงใน **DeepSeek Harness** แบบโหลดทั้ง **`superpowers` + `ui-ux-pro-max` พร้อมกัน และเปิด Chrome ค้างไว้ 3 แท็บ** บนแรม 32 GB — สร้างเว็บ `Pokémon Explorer` + แคปเทสต์โหมดมืดกับ Modal Charizard เองครบจบใน **2 turns · 44 steps (`12m22s` LLM · `3m31s` Tool · 2.1M tokens · Cache hit 96% · Context 47%)** วิ่งนิ่งที่ **`52 tok/s`**, Avg TTFT **`3.3s`** (**เร็วขึ้น +30%** จาก Strata `0.1.74` เดิม `40 tok/s / 4.4s` และ **เร็วกว่า Unsloth `llama.cpp` + MTP Q4 (`12–16 tok/s`) ถึง 3.2×–4.3×!**)
 
