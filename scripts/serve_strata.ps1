@@ -1,4 +1,7 @@
-# Local Strata 0.1.76 GGUF server for Qwen4-35B-A3B Uncensored IQ4_XS
+# Local Strata GGUF server for Qwen4-35B-A3B Uncensored. Default since 2026-12-19: Abiray GSQ-RCO Q3_K
+# (gsq\aq3k\strata.json from configs/strata_gsq_q3k.example.json, model name qwen4-35b-gsq-q3k).
+# The older IQ4_XS setup: pass -Config <BaseDir>\strata_iq4xs.json (model name qwen4-35b-iq4xs).
+# Numbers below are from the IQ4_XS setup (2026-12-08); see the README for the Q3_K numbers.
 # (4-bit full, --ple-io direct, --prefill 2048, --kv q4_0, Qwen4 DFlash2 Q4_0, Wisp Thai head + CPU Vision)
 # Benchmarked on RTX 4060 Ti 8 GB + 32 GB RAM:
 #   CLI Code 80.0 tok/s (Live API 95.1 tok/s) | Prose 56.4 tok/s (Thai API 53.3 tok/s) |
@@ -19,7 +22,7 @@ param(
     [switch]$NoSearch
 )
 
-if (-not $Config) { $Config = Join-Path $BaseDir 'strata_iq4xs.json' }
+if (-not $Config) { $Config = Join-Path $BaseDir 'gsq\aq3k\strata.json' }
 $strataDir = Join-Path $BaseDir 'strata'
 $pyExe = Join-Path $strataDir 'python\python.exe'
 $searxStart = Join-Path $SearxngDir 'start.ps1'

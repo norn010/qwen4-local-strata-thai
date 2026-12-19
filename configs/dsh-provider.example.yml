@@ -7,8 +7,8 @@ qwen4local:
   api: openai-completions
   baseURL: http://127.0.0.1:8098/v1
   models:
-    - id: qwen4-35b-iq4xs
-      name: qwen4-35b-iq4xs
+    - id: qwen4-35b-gsq-q3k
+      name: qwen4-35b-gsq-q3k
       contextWindow: 131072
       input:
         - text
