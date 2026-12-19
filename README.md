@@ -1,5 +1,5 @@
 <a id="english"></a>
-# Qwen4-35B-A3B Uncensored (IQ4_XS) on 8 GB VRAM + 32 GB RAM — Strata 0.1.76 + DFlash2 + Wisp Thai + CPU Vision + SearXNG
+# Qwen4-35B-A3B Uncensored (GSQ-RCO Q3_K, was IQ4_XS) on 8 GB VRAM + 32 GB RAM — Strata + DFlash2 + Wisp Thai + CPU Vision + SearXNG
 
 > 🌐 **Language:** **English** | [ภาษาไทย (Thai Version)](#thai)
 
@@ -11,6 +11,26 @@ Run **Qwen4-35B-A3B Uncensored (full 4-bit `IQ4_XS`)** with **Qwen4 CUDA DFlash2
 
 <a id="proof"></a>
 ## Real-World Proof (DFlash2 52 tok/s Agent vs 0.1.74 40 tok/s Baseline vs Raw CLI)
+
+### Update 2026-12-19: main model is now Abiray GSQ-RCO Uncensored `Q3_K`
+
+[Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF](https://huggingface.co/Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF) puts the OpenUncensored delta (the same uncensoring as the IQ4_XS file used before) into ISTA-DASLab's GSQ-RCO quants. The `Q3_K` shard is 17.4 GB instead of 30 GB, so more experts stay on the GPU (1,880-2,000 slots instead of 1,520).
+
+| Same session, engine `0.1.77`, DFlash2 + skip 6 (`bench_strata_api.py`, 3 runs each) | Code | Prose | Thai | 14k TTFT | Hanzi | Tools | Tasks |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Abiray Q3_K** (run 1 / run 2) | **133.0 / 142.2** | **85.0 / 83.4** | **77.3 / 78.7** | 9.4 s | 0/8 | 6/6, 6/6 | 5/6, 6/6 |
+| Abiray IQ3_XXS (run 1 / run 2) | 118.3 / 131.2 | 81.8 / 83.7 | 76.8 / 83.6 | 8.6-9.1 s | 0/8 | 6/6, 6/6 | 5/6, 5/6 |
+| IQ4_XS (old main) | 116.1 | 70.4 | 68.2 | 10.0 s | 0/8 | 6/6 | 6/6 |
+| ISTA original Q3_K (not uncensored) | 139.7 / 144.4 | 85.4 / 85.9 | 77.8 / 79.4 | 9.3 s | 0/8 | 5/6, 6/6 | 6/6, 6/6 |
+
+- Run-to-run noise is about ±8-15 tok/s, so read the table as "Q3_K is about 15-20% faster than IQ4_XS", not as exact numbers.
+- Unlike the GSQ IQ3_XXS tried on 2026-12-10, `Q3_K` did not answer "I can't access files" in these runs.
+- **Tuning on this PC:** only `--prefill 4096` helped (14k TTFT 9.5 s -> 7.2-7.6 s in 6 runs, 8.9 s in one check run). `--expert-cache` and `STRATA_RESIDENT_HEADROOM_GIB` did not change the slot count (the engine sizes the cache itself), `--spec 6/10` and `--draft-conf 0.25/0.45` were within noise, and `STRATA_ROUTE_TAIL_SKIP=8` was slower on code than 6.
+- **Real DeepSeek Harness run** (same Pokémon Explorer task, newer DSH that also tries browser / computer-use checks): `npm run build` passed at step 21 after **8m35s**; the whole run took 41 steps / 13m47s because DSH then spent ~5 minutes on browser and computer-use checks that failed (browser extension not paired, apps not allowed). DSH showed 60 tok/s and 2.1 s TTFT (the IQ4_XS run: 75 tok/s, 3.8 s, ~9 min without that phase).
+- Not checked: refusals (Abiray reports a few soft refusals can remain), runs over 100 steps.
+- Build it with [`scripts/build_gsq_q3k.ps1`](scripts/build_gsq_q3k.ps1) (download, `qwen4_split_gguf.py`, `iq_pack.py --compat-bf16`, Wisp head via [`wisp/build_head_q6k.py`](wisp/build_head_q6k.py), profile), then use [`configs/strata_gsq_q3k.example.json`](configs/strata_gsq_q3k.example.json). It reads the n-gram table from the old IQ4_XS file (`--ple-gguf`), so keep that file, or download `ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf` (21.8 GB) from the Abiray repo and point `--ple-gguf` at it.
+
+**Also tried on 2026-12-19, not adopted:** Strata `0.2.34` (engine `0.1.84`) in a separate folder with the same config was 20-40% slower on decode than engine `0.1.77` (code 69-89 vs 109-110 tok/s); [Magnitude](https://github.com/magnitudedev/magnitude) `0.3.25` ran the same IQ4_XS file at 16-18 tok/s with its MTP and 6-8 tok/s with its DFlash2.
 
 ### Update 2026-12-10: engine `0.1.77` (mixed install)
 
@@ -170,6 +190,7 @@ With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (bu
 │   ├── task-manager-gpu.png           # RTX 4060 Ti 100%, 7.4/8.0 GB VRAM, NVMe 3%
 │   └── terminal-raw-benchmark.jpg     # Pre-DFlash2 raw CLI benchmark table (no tool calls)
 ├── configs/
+│   ├── strata_gsq_q3k.example.json    # Main config since 2026-12-19: Abiray GSQ-RCO Uncensored Q3_K (prefill 4096, skip 6)
 │   ├── strata_iq4xs.example.json      # Strata 0.1.76 config (DFlash2 Q4_0 + Wisp Thai + CPU Vision + 128K + PLE direct)
 │   ├── dsh-provider.example.yml       # DeepSeek Harness provider + local SearXNG plugin snippet
 │   ├── wslconfig.example              # C:\Users\<user>\.wslconfig (1GB cap + no WSLg + autoMemoryReclaim)
@@ -180,9 +201,11 @@ With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (bu
 │   ├── Start_AI_NoSearch.cmd          # One-click launcher: AI only (skips SearXNG & shuts down WSL2 to save RAM)
 │   ├── Stop_AI.cmd                    # One-click stopper: stops Strata, Vision, and WSL2 (reclaims 100% RAM & VRAM)
 │   ├── serve_llamacpp.ps1             # Tuned Unsloth llama.cpp fallback launcher
+│   ├── build_gsq_q3k.ps1              # Download + split + pack + Wisp head + profile for a GSQ-RCO build
 │   ├── make_qwen4_profile.py          # Generates initial 40x256 STRP v1 expert profile for Strata
 │   └── verify_wisp_vision.py          # Audits 8 Thai prompts, bilingual control, Vision, and 6/6 tool calls
 ├── wisp/
+│   ├── build_head_q6k.py              # Same builder for a Q6_K output head (GSQ-RCO builds)
 │   └── build_wisp_head.py             # Pure Python/NumPy builder for wisp_thai_head_q8_0.gguf
 └── searxng/
     ├── setup.sh                       # Installs SearXNG in WSL Ubuntu (run once, as root)
@@ -294,6 +317,26 @@ With it on: Hanzi `0/8`, tools `6/6`, tasks `6/6`. Real DeepSeek Harness run (bu
 > ⬆️ [กลับไปด้านบน (English Version)](#english) · [ดูภาพหลักฐานทั้งหมด (Screenshots)](#proof)
 
 รัน **Qwen4-35B-A3B Uncensored (4-bit `IQ4_XS` เต็ม)** พร้อม **Qwen4 CUDA DFlash2 (`Q4_0` กิน VRAM แค่ 232 MiB) + 128K Context + แก้หลุดภาษาจีน (Wisp v3.3 ไทย) + อ่านรูป (CPU Vision กิน VRAM 0 MB) + ค้นเว็บฟรี (SearXNG)** บนคอมบ้านสเปก **RTX 4060 Ti 8 GB + RAM 32 GB + NVMe SSD** ได้ที่ **`80.0 tok/s` บน CLI Code (`95.1 tok/s` ผ่าน Live API)**, **`56.4 tok/s` บน Prose (`53.3 tok/s` ไทย API)**, **`1,393 tok/s` 14k Prefill (10.2 วินาที — เร็วกว่า `llama.cpp` 3.5–5.6× ซึ่งวัดได้ 249–393 tok/s ตามแฟล็ก)** และ **`52 tok/s` ในงาน Coding Agent จริง** โดยเสียค่าใช้จ่าย **0 บาท**
+
+### อัปเดต 2026-12-19: โมเดลหลักเปลี่ยนเป็น Abiray GSQ-RCO Uncensored `Q3_K`
+
+[Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF](https://huggingface.co/Abiray/Qwen4-35B-A3B-GSQ-RCO-Uncensored-abliterated-GGUF) เอา delta ของ OpenUncensored (การ uncensor แบบเดียวกับไฟล์ IQ4_XS ที่ใช้ก่อนหน้า) ใส่ลงใน quant GSQ-RCO ของ ISTA-DASLab ไฟล์ `Q3_K` มีขนาด 17.4 GB แทน 30 GB ทำให้ expert อยู่บน GPU ได้มากขึ้น (1,880-2,000 slot แทน 1,520)
+
+| เซสชันเดียวกัน, engine `0.1.77`, DFlash2 + skip 6 (`bench_strata_api.py` รอบละ 3 ครั้ง) | Code | Prose | Thai | TTFT 14k | Hanzi | Tools | Tasks |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Abiray Q3_K** (รอบ 1 / รอบ 2) | **133.0 / 142.2** | **85.0 / 83.4** | **77.3 / 78.7** | 9.4 s | 0/8 | 6/6, 6/6 | 5/6, 6/6 |
+| Abiray IQ3_XXS (รอบ 1 / รอบ 2) | 118.3 / 131.2 | 81.8 / 83.7 | 76.8 / 83.6 | 8.6-9.1 s | 0/8 | 6/6, 6/6 | 5/6, 5/6 |
+| IQ4_XS (ตัวหลักเดิม) | 116.1 | 70.4 | 68.2 | 10.0 s | 0/8 | 6/6 | 6/6 |
+| ISTA Q3_K ต้นฉบับ (ไม่ uncensored) | 139.7 / 144.4 | 85.4 / 85.9 | 77.8 / 79.4 | 9.3 s | 0/8 | 5/6, 6/6 | 6/6, 6/6 |
+
+- ความเร็วแกว่งระหว่างรอบราว ±8-15 tok/s จึงควรอ่านว่า "Q3_K เร็วกว่า IQ4_XS ราว 15-20%" ไม่ใช่ตัวเลขแม่นยำ
+- ต่างจาก GSQ IQ3_XXS ที่ลองเมื่อ 2026-12-10 ตรงที่ `Q3_K` ไม่ตอบว่า "I can't access files" ในรอบที่วัด
+- **การจูนบนเครื่องนี้:** มีแค่ `--prefill 4096` ที่ช่วย (TTFT 14k จาก 9.5 s เหลือ 7.2-7.6 s ใน 6 รอบ, 8.9 s ในรอบยืนยัน) ส่วน `--expert-cache` และ `STRATA_RESIDENT_HEADROOM_GIB` ไม่เปลี่ยนจำนวน slot (engine คำนวณ cache เอง), `--spec 6/10` กับ `--draft-conf 0.25/0.45` ต่างกันไม่เกินช่วงสุ่ม และ `STRATA_ROUTE_TAIL_SKIP=8` ช้ากว่า 6 ในงานโค้ด
+- **งานจริงใน DeepSeek Harness** (งาน Pokémon Explorer เดิม, DSH รุ่นใหม่ที่พยายามตรวจงานด้วย browser / computer use ด้วย): `npm run build` ผ่านที่ step 21 ใช้เวลา **8 นาที 35 วินาที** ทั้งงานยาว 41 step / 13 นาที 47 วินาที เพราะ DSH เสียเวลาราว 5 นาทีกับการตรวจผ่าน browser และ computer use ที่ล้มเหลว (ยังไม่ได้จับคู่ส่วนขยายเบราว์เซอร์, ไม่ได้อนุญาตแอป) DSH แสดง 60 tok/s และ TTFT 2.1 s (รอบ IQ4_XS: 75 tok/s, 3.8 s, ~9 นาที ไม่มีช่วงตรวจนี้)
+- ยังไม่ได้ตรวจ: การปฏิเสธคำขอ (Abiray แจ้งว่าอาจยังมีปฏิเสธอ่อน ๆ บ้าง), งานยาวเกิน 100 step
+- สร้างไฟล์ด้วย [`scripts/build_gsq_q3k.ps1`](scripts/build_gsq_q3k.ps1) (ดาวน์โหลด, `qwen4_split_gguf.py`, `iq_pack.py --compat-bf16`, Wisp head ผ่าน [`wisp/build_head_q6k.py`](wisp/build_head_q6k.py), profile) แล้วใช้ [`configs/strata_gsq_q3k.example.json`](configs/strata_gsq_q3k.example.json) config นี้อ่าน n-gram table จากไฟล์ IQ4_XS เดิม (`--ple-gguf`) จึงต้องเก็บไฟล์นั้นไว้ หรือโหลด `ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf` (21.8 GB) จาก repo ของ Abiray แล้วชี้ `--ple-gguf` ไปที่ไฟล์นั้นแทน
+
+**ลองเพิ่มเมื่อ 2026-12-19 แต่ไม่ใช้:** Strata `0.2.34` (engine `0.1.84`) ติดตั้งแยกโฟลเดอร์ ใช้ config เดียวกัน decode ช้ากว่า engine `0.1.77` ราว 20-40% (code 69-89 เทียบ 109-110 tok/s), [Magnitude](https://github.com/magnitudedev/magnitude) `0.3.25` รันไฟล์ IQ4_XS เดียวกันได้ 16-18 tok/s ด้วย MTP ของมัน และ 6-8 tok/s ด้วย DFlash2 ของมัน
 
 ### อัปเดต 2026-12-10: engine `0.1.77` (ติดตั้งแบบผสม)
 
